@@ -14,7 +14,7 @@ if (!$id) {
 }
 
 // Fetch the inventory item
-$stmt = $conn->prepare("SELECT * FROM tbl_inventory WHERE id = ?");
+$stmt = $conn->prepare("SELECT * FROM vms_inventory WHERE id = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_inventory'])) 
     $quantity = (int)$_POST['quantity'];
     $description = htmlspecialchars($_POST['description']);
     
-    $update_stmt = $conn->prepare("UPDATE tbl_inventory SET item_name = ?, quantity = ?, description = ? WHERE id = ?");
+    $update_stmt = $conn->prepare("UPDATE vms_inventory SET item_name = ?, quantity = ?, description = ? WHERE id = ?");
     $update_stmt->bind_param("sisi", $item_name, $quantity, $description, $id);
     
     if ($update_stmt->execute()) {

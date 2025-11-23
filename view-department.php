@@ -38,9 +38,9 @@ if(empty($id))
 					<?php
                     if(isset($_GET['ids'])){
                       $id = $_GET['ids'];
-                      $delete_query = mysqli_query($conn, "delete from tbl_department where id='$id'");
+                      $delete_query = mysqli_query($conn, "delete from vms_department where id='$id'");
                       }
-					$select_query = mysqli_query($conn, "select * from tbl_department");
+					$select_query = mysqli_query($conn, "select * from vms_department");
 					$sn = 1;
 					while($row = mysqli_fetch_array($select_query))
 					{ 

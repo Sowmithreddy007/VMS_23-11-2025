@@ -1,7 +1,7 @@
 # Alumni Registration Integration - VMS
 
 ## Overview
-A secure alumni self-registration form has been integrated into the Visitor Management System (VMS). All registrations are automatically saved to both the `alumni_registrations` table and synced to the `tbl_visitors` table for immediate appearance on both admin and member dashboards.
+A secure alumni self-registration form has been integrated into the Visitor Management System (VMS). All registrations are automatically saved to both the `alumni_registrations` table and synced to the `vms_visitors` table for immediate appearance on both admin and member dashboards.
 
 ## Features
 
@@ -38,7 +38,7 @@ Stores complete alumni profile information with status tracking:
 - updated_at (TIMESTAMP, auto-updated)
 ```
 
-#### tbl_visitors (synced record)
+#### vms_visitors (synced record)
 Synced from alumni registration with mapped columns:
 ```sql
 - name (from form name)
@@ -77,7 +77,7 @@ User Input → Sanitization → Validation → Transaction Begin
 
 **On Success**:
 1. Alumni record inserted into `alumni_registrations` with status "Pending"
-2. Corresponding visitor record automatically inserted into `tbl_visitors` with status 1 (In)
+2. Corresponding visitor record automatically inserted into `vms_visitors` with status 1 (In)
 3. User sees thank-you modal with options to:
    - Close the modal
    - View the dashboard to see the updated visitor list

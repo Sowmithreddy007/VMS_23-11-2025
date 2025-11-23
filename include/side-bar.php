@@ -12,14 +12,14 @@ $role = $_SESSION['role'] ?? 'member'; // default to member if role not set
 
 // Fetch counts based on role
 if ($role === 'admin') {
-    $visitor_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM tbl_visitors WHERE status=1"))['count'];
-    $inventory_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM tbl_inventory"))['count'];
-    $goodies_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM tbl_goodies_distribution"))['count'];
-    $participation_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM tbl_event_participation"))['count'];
-    $notes_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM tbl_coordinator_notes"))['count'];
+    $visitor_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM vms_visitors WHERE status=1"))['count'];
+    $inventory_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM vms_inventory"))['count'];
+    $goodies_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM vms_goodies_distribution"))['count'];
+    $participation_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM vms_event_participation"))['count'];
+    $notes_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM vms_coordinator_notes"))['count'];
 } else {
     // For member, you can limit counts or show only their relevant data
-    $visitor_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM tbl_visitors WHERE status=1"))['count'];
+    $visitor_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM vms_visitors WHERE status=1"))['count'];
 }
 ?>
 <!-- Sidebar -->

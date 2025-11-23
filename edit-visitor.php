@@ -20,7 +20,7 @@ $visitor_id = (int) $_GET['id'];
 // Try to fetch visitor using prepared statement. If get_result() is unavailable
 // or fails, fall back to a safe mysqli_query.
 $row = null;
-$stmt = $conn->prepare("SELECT * FROM tbl_visitors WHERE id = ?");
+$stmt = $conn->prepare("SELECT * FROM vms_visitors WHERE id = ?");
 if ($stmt) {
     $stmt->bind_param("i", $visitor_id);
     $stmt->execute();
@@ -37,7 +37,7 @@ if ($stmt) {
 
 if ($row === null) {
     // Fallback: direct query (id is already cast to int)
-    $res2 = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE id = $visitor_id LIMIT 1");
+    $res2 = mysqli_query($conn, "SELECT * FROM vms_visitors WHERE id = $visitor_id LIMIT 1");
     if ($res2 && mysqli_num_rows($res2) > 0) {
         $row = mysqli_fetch_assoc($res2);
     }
@@ -55,19 +55,23 @@ $popup_type = '';
 // Handle Save / Update Visitor
 // Handle form submission with prepared statements
 if(isset($_POST['sv-vstr'])) {
-    // Sanitize inputs
-    $fullname   = htmlspecialchars($_POST['fullname']);
-    $email    = filter_var($_POST['email'], FILTER_SANITIZE_EMAIL);
-    $mobile     = htmlspecialchars($_POST['mobile']);
-    $address    = htmlspecialchars($_POST['address']);
-    $department = htmlspecialchars($_POST['department']);
-    $gender     = htmlspecialchars($_POST['gender']);
-    $year       = (int)$_POST['year_of_graduation'];
-    $roll_number = htmlspecialchars($_POST['roll_number']);
-    $status     = (int)$_POST['status'];
+    // Sanitize inputs (use null-coalescing defaults to avoid deprecated warnings)
+    $fullname   = htmlspecialchars($_POST['fullname'] ?? '');
+    $email      = filter_var($_POST['email'] ?? '', FILTER_SANITIZE_EMAIL);
+    $mobile     = htmlspecialchars($_POST['mobile'] ?? '');
+    $address    = htmlspecialchars($_POST['address'] ?? '');
+    $department = htmlspecialchars($_POST['department'] ?? '');
+    $gender     = htmlspecialchars($_POST['gender'] ?? '');
+    $year       = (int)($_POST['year_of_graduation'] ?? 0);
+    $roll_number = htmlspecialchars($_POST['roll_number'] ?? '');
+    $status     = (int)($_POST['status'] ?? 0);
+    
+    // Handle goodies distribution if selected
+    $goodie_name = isset($_POST['goodie_name']) ? htmlspecialchars($_POST['goodie_name']) : '';
+    $goodie_quantity = isset($_POST['goodie_quantity']) ? (int)$_POST['goodie_quantity'] : 0;
 
     // Use prepared statements for update
-    $sql = "UPDATE tbl_visitors SET name=?, email=?, mobile=?, address=?, department=?, gender=?, year_of_graduation=?, roll_number=?, status=?";
+    $sql = "UPDATE vms_visitors SET name=?, email=?, mobile=?, address=?, department=?, gender=?, year_of_graduation=?, roll_number=?, status=?";
         // types: name(s), email(s), mobile(s), address(s), department(s), gender(s), year(i), roll_number(s), status(i)
         $params = "ssssssisi";
     $values = [$fullname, $email, $mobile, $address, $department, $gender, $year, $roll_number, $status];
@@ -85,6 +89,20 @@ if(isset($_POST['sv-vstr'])) {
     if($stmt->execute()) {
         $popup_message = "Visitor updated successfully!";
         $popup_type = "success";
+        
+        // Handle goodies distribution if selected
+        if (!empty($goodie_name) && $goodie_quantity > 0) {
+            // Insert goodies distribution record
+            $dist_stmt = $conn->prepare("INSERT INTO vms_goodies_distribution (visitor_id, goodie_name, quantity, distribution_time) VALUES (?, ?, ?, NOW())");
+            $dist_stmt->bind_param("isi", $visitor_id, $goodie_name, $goodie_quantity);
+            if ($dist_stmt->execute()) {
+                $popup_message .= " Goodies distributed successfully!";
+            } else {
+                $popup_message .= " Error distributing goodies: " . $dist_stmt->error;
+                $popup_type = "warning";
+            }
+            $dist_stmt->close();
+        }
     } else {
         $popup_message = "Error updating visitor: ". $stmt->error;
         $popup_type = "danger";
@@ -146,7 +164,7 @@ if(isset($_POST['sv-vstr'])) {
                             <select name="department" class="form-control" required>
                                 <option value="">Select Department</option>
                                 <?php
-                                $select_department = mysqli_query($conn,"SELECT * FROM tbl_department WHERE status=1 ORDER BY department ASC");
+                                $select_department = mysqli_query($conn,"SELECT * FROM vms_department WHERE status=1 ORDER BY department ASC");
                                 while($dept = mysqli_fetch_assoc($select_department)){
                                     $selected = (($row['department'] ?? '') == $dept['department'])? 'selected' : '';
                                     echo "<option value='".$dept['department']."' ".$selected.">".$dept['department']."</option>";
@@ -209,25 +227,51 @@ if(isset($_POST['sv-vstr'])) {
                                 <option value="1" <?php echo (($row['status'] ?? '') == 1)? 'selected' : '';?>>In</option>
                                 <option value="0" <?php echo (($row['status'] ?? '') == 0)? 'selected' : '';?>>Out</option>
                             </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Goodies Distribution Section -->
+                        <div class="form-group row">
+                            <label class="col-lg-4 col-form-label">Distribute Goodies</label>
+                            <div class="col-lg-6">
+                                <div class="row">
+                                    <div class="col-md-8 mb-2">
+                                        <select name="goodie_name" class="form-control">
+                                            <option value="">Select Goodie</option>
+                                            <?php
+                                            // Fetch available inventory items
+                                            $inventory_query = mysqli_query($conn, "SELECT item_name FROM vms_inventory WHERE status='Available' AND total_stock > used_count ORDER BY item_name ASC");
+                                            while($item = mysqli_fetch_assoc($inventory_query)) {
+                                                echo "<option value='".$item['item_name']."'>".$item['item_name']."</option>";
+                                            }
+                                            ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <input type="number" name="goodie_quantity" class="form-control" placeholder="Qty" min="1" max="100" value="1">
+                                    </div>
+                                </div>
+                                <small class="form-text text-muted">Select a goodie and quantity to distribute</small>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group row">
+                            <div class="col-lg-8 ml-auto">
+                                <button type="submit" name="sv-vstr" class="btn btn-primary">Save</button>
+                            </div>
                         </div>
                     </div>
-                    <div class="form-group row">
-                        <div class="col-lg-8 ml-auto">
-                            <button type="submit" name="sv-vstr" class="btn btn-primary">Save</button>
-                        </div>
-                    </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
-</div>
 <!-- Popup -->
 <?php if($popup_message!= '') {?>
 <div class="modal fade" id="visitorPopup" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-<?php echo $popup_type;?>">
-      <div class="modal-body text-<?php echo $popup_type;?>">
-        <?php echo $popup_message;?>
+            <div class="modal-body text-<?php echo $popup_type;?>">
+                <?php echo htmlspecialchars($popup_message ?? ''); ?>
       </div>
       <div class="modal-footer">
         <a href="manage-visitors.php" class="btn btn-<?php echo $popup_type;?>">OK</a>

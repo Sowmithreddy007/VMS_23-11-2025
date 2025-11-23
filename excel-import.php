@@ -16,7 +16,7 @@ $message = '';
 $message_type = '';
 
 // Fetch available events
-$events_query = mysqli_query($conn, "SELECT event_id, event_name, event_date FROM tbl_events ORDER BY event_date DESC");
+$events_query = mysqli_query($conn, "SELECT event_id, event_name, event_date FROM vms_events ORDER BY event_date DESC");
 $events = mysqli_fetch_all($events_query, MYSQLI_ASSOC);
 
 // Handle file upload
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['excel_file'])) {
                         }
                         
                         // Insert into database
-                        $stmt = $conn->prepare("INSERT INTO tbl_visitors (event_id, name, email, mobile, address, department, gender, year_of_graduation, added_by, visitor_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'regular')");
+                        $stmt = $conn->prepare("INSERT INTO vms_visitors (event_id, name, email, mobile, address, department, gender, year_of_graduation, added_by, visitor_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'regular')");
                         
                         if ($stmt) {
                             $stmt->bind_param("isssssssi", 
@@ -123,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['excel_file'])) {
 }
 
 // Fetch events for dropdown
-$events = mysqli_query($conn, "SELECT * FROM tbl_events ORDER BY event_name");
+$events = mysqli_query($conn, "SELECT * FROM vms_events ORDER BY event_name");
 ?>
 <?php include('include/header.php'); ?>
 

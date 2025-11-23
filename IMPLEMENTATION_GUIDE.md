@@ -5,15 +5,15 @@ This document outlines all the enhancements made to the Visitor Management Syste
 
 ## Database Schema Changes
 
-### 1. Updated tbl_visitors Table
+### 1. Updated vms_visitors Table
 Added three new columns to support enhanced functionality:
 
 ```sql
-ALTER TABLE tbl_visitors 
+ALTER TABLE vms_visitors 
 ADD COLUMN IF NOT EXISTS added_by INT NULL COMMENT 'User ID who added this visitor',
 ADD COLUMN IF NOT EXISTS relation VARCHAR(100) NULL COMMENT 'Relation to existing guest',
 ADD COLUMN IF NOT EXISTS visitor_type ENUM('regular', 'spot_entry', 'additional_member') DEFAULT 'regular',
-ADD CONSTRAINT fk_visitors_added_by FOREIGN KEY (added_by) REFERENCES tbl_members(id) ON DELETE SET NULL;
+ADD CONSTRAINT fk_visitors_added_by FOREIGN KEY (added_by) REFERENCES vms_members(id) ON DELETE SET NULL;
 ```
 
 **Column Descriptions:**
@@ -22,10 +22,10 @@ ADD CONSTRAINT fk_visitors_added_by FOREIGN KEY (added_by) REFERENCES tbl_member
 - `visitor_type`: Categorizes visitors as regular, spot_entry, or additional_member
 
 ### 2. Excel Imports Table (Already Exists)
-The `tbl_excel_imports` table stores uploaded Excel data before importing to main dashboard:
+The `vms_excel_imports` table stores uploaded Excel data before importing to main dashboard:
 
 ```sql
-CREATE TABLE IF NOT EXISTS tbl_excel_imports (
+CREATE TABLE IF NOT EXISTS vms_excel_imports (
     id INT AUTO_INCREMENT PRIMARY KEY,
     event_id INT NOT NULL,
     name VARCHAR(120) NOT NULL,
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS tbl_excel_imports (
     excel_file_name VARCHAR(255) NOT NULL,
     import_status ENUM('pending', 'imported', 'failed') DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (event_id) REFERENCES tbl_events(event_id) ON DELETE CASCADE
+    FOREIGN KEY (event_id) REFERENCES vms_events(event_id) ON DELETE CASCADE
 );
 ```
 
@@ -64,9 +64,9 @@ Your Excel file should have these columns in order:
 
 #### Workflow:
 1. **Upload**: Admin uploads Excel file via `excel-import.php`
-2. **Storage**: Data stored in `tbl_excel_imports` with status 'pending'
+2. **Storage**: Data stored in `vms_excel_imports` with status 'pending'
 3. **Search**: Use `search-excel.php` to find specific guests
-4. **Import**: Click "Import" button to move selected guest to main `tbl_visitors` table
+4. **Import**: Click "Import" button to move selected guest to main `vms_visitors` table
 5. **Tracking**: System records in_time and marks guest as imported
 
 ### 2. Member Dashboard Enhancements
@@ -76,7 +76,7 @@ Your Excel file should have these columns in order:
 
 1. **Spot Entry Registration**
    - Manually register walk-in guests
-   - Records in `tbl_visitors` with `visitor_type = 'spot_entry'`
+   - Records in `vms_visitors` with `visitor_type = 'spot_entry'`
    - Tracks which member added the entry via `added_by` field
 
 2. **Additional Members**
@@ -86,7 +86,7 @@ Your Excel file should have these columns in order:
 
 #### Access Control:
 - Members must be logged in (session check)
-- Only members in `tbl_members` table can access
+- Only members in `vms_members` table can access
 - Activity is tracked by member ID
 
 ### 3. Event-Specific Dashboards
@@ -104,8 +104,8 @@ Your Excel file should have these columns in order:
 
 **Query Pattern:**
 ```php
-$event_query = mysqli_query($conn, "SELECT event_id FROM tbl_events WHERE event_name = 'Nostalgia'");
-$visitors = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE event_id = $event_id");
+$event_query = mysqli_query($conn, "SELECT event_id FROM vms_events WHERE event_name = 'Nostalgia'");
+$visitors = mysqli_query($conn, "SELECT * FROM vms_visitors WHERE event_id = $event_id");
 ```
 
 #### Creating New Event Dashboards:
@@ -136,7 +136,7 @@ To create a dashboard for another event (e.g., "Alumni Talks"):
 
 ### Modified Files:
 ```
-/setup.sql                   # Updated tbl_visitors schema
+/setup.sql                   # Updated vms_visitors schema
 /member_dashboard.php        # Added spot entry & additional member forms
 ```
 
@@ -148,7 +148,7 @@ To create a dashboard for another event (e.g., "Alumni Talks"):
 1. Navigate to "Manage Visitors" → "Import Excel"
 2. Select target event from dropdown
 3. Upload Excel file (.xlsx, .xls, .csv)
-4. System imports data to tbl_excel_imports
+4. System imports data to vms_excel_imports
 5. Go to "Search Excel" to review and import
 
 #### 2. Search and Import:
@@ -181,7 +181,7 @@ To create a dashboard for another event (e.g., "Alumni Talks"):
 - Shows only data for that specific event
 
 #### Creating New Event Dashboard:
-1. Ensure event exists in `tbl_events` table
+1. Ensure event exists in `vms_events` table
 2. Copy template from `nostalgia_dashboard.php`
 3. Update event name variable
 4. Customize branding/title as needed
@@ -198,11 +198,11 @@ mysql -u root -p vms_db < update_schema.sql
 
 Or execute manually:
 ```sql
-ALTER TABLE tbl_visitors 
+ALTER TABLE vms_visitors 
 ADD COLUMN added_by INT NULL COMMENT 'User ID who added this visitor',
 ADD COLUMN relation VARCHAR(100) NULL COMMENT 'Relation to existing guest',
 ADD COLUMN visitor_type ENUM('regular', 'spot_entry', 'additional_member') DEFAULT 'regular',
-ADD CONSTRAINT fk_visitors_added_by FOREIGN KEY (added_by) REFERENCES tbl_members(id) ON DELETE SET NULL;
+ADD CONSTRAINT fk_visitors_added_by FOREIGN KEY (added_by) REFERENCES vms_members(id) ON DELETE SET NULL;
 ```
 
 ### For Fresh Installations:
@@ -256,8 +256,8 @@ Simply run `setup.sql` - all enhancements are included.
 
 ### Issue: Event Dashboard Shows No Data
 **Solution**:
-- Verify event exists in tbl_events table
-- Check event_id in tbl_visitors matches
+- Verify event exists in vms_events table
+- Check event_id in vms_visitors matches
 - Ensure SQL queries use correct event_id
 
 ## Future Enhancements

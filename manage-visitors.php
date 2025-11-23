@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_visitor_id']))
     }
     $del_id = intval($_POST['delete_visitor_id']);
     if ($del_id > 0) {
-        $dstmt = $conn->prepare("DELETE FROM tbl_visitors WHERE id = ?");
+        $dstmt = $conn->prepare("DELETE FROM vms_visitors WHERE id = ?");
         if ($dstmt) {
             $dstmt->bind_param('i', $del_id);
             $dstmt->execute();
@@ -89,7 +89,7 @@ $offset = ($page - 1) * $perPage;
                     <select class="form-control" id="department" name="department">
                         <option value="">All Departments</option>
                         <?php
-                        $fetch_department = mysqli_query($conn, "select * from tbl_department");
+                        $fetch_department = mysqli_query($conn, "select * from vms_department");
                         while($row = mysqli_fetch_array($fetch_department)){
                         ?>
                             <option value="<?php echo $row['department']; ?>"><?php echo $row['department']; ?></option>
@@ -170,7 +170,7 @@ $offset = ($page - 1) * $perPage;
                             if (!empty($registration_type)) { $where .= " AND (v.visitor_type = ? OR v.registration_type = ?)"; $params[] = $registration_type; $params[] = $registration_type; $types .= 'ss'; }
 
                             // Count total rows for pagination
-                            $countSql = "SELECT COUNT(*) as cnt FROM tbl_visitors v LEFT JOIN tbl_admin a ON v.added_by = a.id LEFT JOIN tbl_members m ON v.added_by = m.id" . $where;
+                            $countSql = "SELECT COUNT(*) as cnt FROM vms_visitors v LEFT JOIN vms_admin a ON v.added_by = a.id LEFT JOIN vms_members m ON v.added_by = m.id" . $where;
                             $totalRows = 0;
                             $cstmt = $conn->prepare($countSql);
                             if ($cstmt) {
@@ -182,7 +182,7 @@ $offset = ($page - 1) * $perPage;
                             }
 
                             // Main select with ordering and limit
-                            $sql = "SELECT v.*, COALESCE(a.user_name, m.member_name) AS added_by_name FROM tbl_visitors v LEFT JOIN tbl_admin a ON v.added_by = a.id LEFT JOIN tbl_members m ON v.added_by = m.id" . $where . " ORDER BY v.roll_number ASC, v.created_at DESC LIMIT $offset,$perPage";
+                            $sql = "SELECT v.*, COALESCE(a.user_name, m.member_name) AS added_by_name FROM vms_visitors v LEFT JOIN vms_admin a ON v.added_by = a.id LEFT JOIN vms_members m ON v.added_by = m.id" . $where . " ORDER BY v.roll_number ASC, v.created_at DESC LIMIT $offset,$perPage";
 
                             $stmt = $conn->prepare($sql);
                             if (!$stmt) {
@@ -229,7 +229,7 @@ $offset = ($page - 1) * $perPage;
                         } else {
                             if(isset($_POST['delete_visitor_id'])){
                                 $id_to_delete = $_POST['delete_visitor_id'];
-                                $stmt = $conn->prepare("DELETE FROM tbl_visitors WHERE id=?");
+                                $stmt = $conn->prepare("DELETE FROM vms_visitors WHERE id=?");
                                 $stmt->bind_param("i", $id_to_delete);
                                 if ($stmt->execute()) {
                                     echo "<script>alert('Visitor deleted successfully');</script>";
@@ -240,7 +240,7 @@ $offset = ($page - 1) * $perPage;
                                 $stmt->close();
                             }
                             // Default (non-filtered) listing with pagination
-                            $countRes = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM tbl_visitors");
+                            $countRes = mysqli_query($conn, "SELECT COUNT(*) as cnt FROM vms_visitors");
                             $totalRows = 0;
                             if ($countRes) {
                                 $crow = mysqli_fetch_assoc($countRes);
@@ -248,7 +248,7 @@ $offset = ($page - 1) * $perPage;
                             }
                             $totalPages = max(1, (int)ceil($totalRows / $perPage));
 
-                            $select_query = mysqli_query($conn, "SELECT v.*, COALESCE(a.user_name, m.member_name) AS added_by_name FROM tbl_visitors v LEFT JOIN tbl_admin a ON v.added_by = a.id LEFT JOIN tbl_members m ON v.added_by = m.id ORDER BY v.roll_number ASC, v.created_at DESC LIMIT $offset,$perPage");
+                            $select_query = mysqli_query($conn, "SELECT v.*, COALESCE(a.user_name, m.member_name) AS added_by_name FROM vms_visitors v LEFT JOIN vms_admin a ON v.added_by = a.id LEFT JOIN vms_members m ON v.added_by = m.id ORDER BY v.roll_number ASC, v.created_at DESC LIMIT $offset,$perPage");
                             $sn = $offset + 1;
                             while($row = mysqli_fetch_array($select_query))
                             {
@@ -256,10 +256,10 @@ $offset = ($page - 1) * $perPage;
                                 <tr>
                                     <td><?php echo $sn; ?></td>
                                     <td><?php echo htmlspecialchars($row['roll_number'] ?? 'N/A'); ?></td>
-                                    <td><?php echo htmlspecialchars($row['name']); ?></td>
-                                    <td><?php echo htmlspecialchars($row['email']); ?></td>
+                                        <td><?php echo htmlspecialchars($row['name'] ?? 'N/A'); ?></td>
+                                            <td><?php echo htmlspecialchars($row['email'] ?? 'N/A'); ?></td>
                                     <td><?php echo isset($row['phone']) ? htmlspecialchars($row['phone']) : 'N/A'; ?></td>
-                                    <td><?php echo htmlspecialchars($row['department']); ?></td>
+                                    <td><?php echo htmlspecialchars($row['department'] ?? 'N/A'); ?></td>
                                     <td>
                                         <span class="badge <?php echo $row['status']==1 ? 'text-bg-success-subtle text-success border border-success' : 'text-bg-danger-subtle text-danger border border-danger'; ?>">
                                             <?php echo $row['status']==1 ? 'In' : 'Out'; ?>
@@ -339,9 +339,9 @@ $offset = ($page - 1) * $perPage;
                         ?>
                             <tr>
                                 <td><?php echo $sn_reg; ?></td>
-                                <td><?php echo htmlspecialchars($row_reg['name']); ?></td>
-                                <td><?php echo htmlspecialchars($row_reg['email']); ?></td>
-                                <td><?php echo htmlspecialchars($row_reg['event']); ?></td>
+                                <td><?php echo htmlspecialchars($row_reg['name'] ?? 'N/A'); ?></td>
+                                <td><?php echo htmlspecialchars($row_reg['email'] ?? 'N/A'); ?></td>
+                                <td><?php echo htmlspecialchars($row_reg['event'] ?? 'N/A'); ?></td>
                                 <td><?php echo !empty($row_reg['event_date']) ? date('M j, Y', strtotime($row_reg['event_date'])) : 'N/A'; ?></td>
                                 <td><?php echo date('M j, Y H:i', strtotime($row_reg['created_at'])); ?></td>
                                 <td>

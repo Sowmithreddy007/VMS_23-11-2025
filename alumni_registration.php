@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Note: status is TINYINT(1): 1 = "In", 0 = "Out", we default new registrations to 1 (In)
             // event_id defaults to 1 (Annual Alumni Meet) for self-registered alumni
             $stmt_visitor = $conn->prepare(
-                "INSERT INTO tbl_visitors 
+                "INSERT INTO vms_visitors 
                 (name, email, phone, department, roll_number, added_by, status, registration_type, visitor_type, event_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             );

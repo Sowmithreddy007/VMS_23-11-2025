@@ -55,7 +55,7 @@
 5. Verify success message displays
 6. Check database:
    - Record should appear in alumni_registrations table
-   - Record should appear in tbl_visitors table (synced)
+   - Record should appear in vms_visitors table (synced)
 ```
 
 ### Test 2: Staff Login (Admin)
@@ -118,7 +118,7 @@ LIMIT 10;
 ### Check Visitor Sync
 ```sql
 SELECT id, name, email, phone, added_by, status, event_id 
-FROM tbl_visitors 
+FROM vms_visitors 
 WHERE added_by IS NULL 
 ORDER BY registration_date DESC 
 LIMIT 10;
@@ -127,7 +127,7 @@ LIMIT 10;
 ### Count Self-Registered Alumni
 ```sql
 SELECT COUNT(*) as total_self_registered 
-FROM tbl_visitors 
+FROM vms_visitors 
 WHERE added_by IS NULL;
 ```
 
@@ -143,7 +143,7 @@ SELECT
   a.roll_number,
   v.roll_number as visitor_roll
 FROM alumni_registrations a
-LEFT JOIN tbl_visitors v ON a.email = v.email AND a.name = v.name
+LEFT JOIN vms_visitors v ON a.email = v.email AND a.name = v.name
 ORDER BY a.created_at DESC
 LIMIT 5;
 ```
@@ -152,11 +152,11 @@ LIMIT 5;
 
 ### Admin User
 - **Email**: admin@example.com
-- **Password**: admin123 (or check tbl_admin table)
+- **Password**: admin123 (or check vms_admin table)
 
 ### Member User
 - **Email**: member@example.com
-- **Password**: member123 (or check tbl_members table)
+- **Password**: member123 (or check vms_members table)
 
 **Note**: MD5 hashing is used, so compare with `MD5('password')` in database.
 
@@ -210,7 +210,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; 
 
 ### Issue: Alumni not appearing in dashboard
 - **Check**: alumni_registrations table for new records
-- **Check**: tbl_visitors table for synced records
+- **Check**: vms_visitors table for synced records
 - **Check**: Event ID (should be 1)
 - **Solution**: Verify transaction committed successfully
 
@@ -223,7 +223,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; 
 - **Check**: Email/password match exactly in database
 - **Check**: Password is MD5 hashed in database
 - **Check**: Role selection is correct (admin vs member)
-- **Solution**: Query tbl_admin/tbl_members directly to verify credentials
+- **Solution**: Query vms_admin/vms_members directly to verify credentials
 
 ## Next Steps for Production
 

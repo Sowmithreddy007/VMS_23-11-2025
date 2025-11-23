@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     
     // Insert event using prepared statement
-    $stmt = $conn->prepare("INSERT INTO tbl_events (event_name, event_date) VALUES (?, ?)");
+    $stmt = $conn->prepare("INSERT INTO vms_events (event_name, event_date) VALUES (?, ?)");
     $stmt->bind_param("ss", $event_name, $event_date);
     
     if ($stmt->execute()) {

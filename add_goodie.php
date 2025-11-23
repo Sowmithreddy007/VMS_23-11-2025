@@ -23,7 +23,7 @@ if(isset($_POST['sbt-goodie'])) {
         $popup_message = "Invalid input data";
         $popup_type = "danger";
     } else {
-        $sql = "INSERT INTO tbl_goodies_distribution (visitor_id, goodie_name, quantity, remarks, distribution_time)
+        $sql = "INSERT INTO vms_goodies_distribution (visitor_id, goodie_name, quantity, remarks, distribution_time)
                 VALUES ($visitor_id, '$goodie_name', $quantity, '$remarks', NOW())";
         
         if (mysqli_query($conn, $sql)) {
@@ -37,7 +37,7 @@ if(isset($_POST['sbt-goodie'])) {
 }
 
 // Fetch visitors for dropdown
-$visitors = mysqli_query($conn, "SELECT id, name FROM tbl_visitors ORDER BY name ASC");
+$visitors = mysqli_query($conn, "SELECT id, name FROM vms_visitors ORDER BY name ASC");
 ?>
 
 <!DOCTYPE html>

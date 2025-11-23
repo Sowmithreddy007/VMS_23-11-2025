@@ -25,7 +25,7 @@ fputcsv($output, [
 $eventFilter = '';
 if (!empty($_GET['event'])) {
     $eventName = mysqli_real_escape_string($conn, $_GET['event']);
-    $eventRow = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM tbl_events WHERE event_name='$eventName' LIMIT 1"));
+    $eventRow = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM vms_events WHERE event_name='$eventName' LIMIT 1"));
     if ($eventRow) {
         $eventId = (int)$eventRow['event_id'];
         $eventFilter = " WHERE event_id=$eventId ";
@@ -33,7 +33,7 @@ if (!empty($_GET['event'])) {
 }
 
 // Fetch visitor data
-$result = mysqli_query($conn, "SELECT * FROM tbl_visitors $eventFilter ORDER BY created_at DESC");
+$result = mysqli_query($conn, "SELECT * FROM vms_visitors $eventFilter ORDER BY created_at DESC");
 
 while ($row = mysqli_fetch_assoc($result)) {
     $status = $row['out_time'] ? 'Checked Out' : 'Checked In';

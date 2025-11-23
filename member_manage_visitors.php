@@ -47,7 +47,7 @@ if(empty($id))
                     <select class="form-control" id="department" name="department">
                         <option value="">All Departments</option>
                         <?php
-                        $fetch_department = mysqli_query($conn, "select * from tbl_department");
+                        $fetch_department = mysqli_query($conn, "select * from vms_department");
                         while($row = mysqli_fetch_array($fetch_department)){
                        ?>
                         <option value="<?php echo $row['department'];?>"><?php echo $row['department'];?></option>
@@ -106,11 +106,11 @@ if(empty($id))
                         <?php
                         if(isset($_REQUEST['srh-btn']))
                         {
-                            $dept = $_POST['department'];
-                            $roll_number = $_POST['roll_number']?? '';
-                            $name = $_POST['name']?? '';
-                            $year = $_POST['year_of_graduation']?? '';
-                            $registration_type = $_POST['registration_type']?? '';
+                            $dept = $_POST['department'] ?? '';
+                            $roll_number = $_POST['roll_number'] ?? '';
+                            $name = $_POST['name'] ?? '';
+                            $year = $_POST['year_of_graduation'] ?? '';
+                            $registration_type = $_POST['registration_type'] ?? '';
                             
                             // Add department filter if provided
                             if (!empty($dept)) {
@@ -158,10 +158,10 @@ if(empty($id))
                                 <tr>
                                     <td><?php echo $sn;?></td>
                                     <td><?php echo htmlspecialchars($row['roll_number']?? 'N/A');?></td>
-                                    <td><?php echo htmlspecialchars($row['name']);?></td>
-                                    <td><?php echo htmlspecialchars($row['email']);?></td>
-                                    <td><?php echo htmlspecialchars($row['mobile']);?></td>
-                                    <td><?php echo htmlspecialchars($row['department']);?></td>
+                                    <td><?php echo htmlspecialchars($row['name'] ?? 'N/A');?></td>
+                                    <td><?php echo htmlspecialchars($row['email'] ?? 'N/A');?></td>
+                                    <td><?php echo htmlspecialchars($row['mobile'] ?? 'N/A');?></td>
+                                    <td><?php echo htmlspecialchars($row['department'] ?? 'N/A');?></td>
                                     <td>
                                         <span class="badge <?php echo $row['status']==1? 'text-bg-success-subtle text-success border border-success' : 'text-bg-danger-subtle text-danger border border-danger';?>">
                                             <?php echo $row['status']==1? 'In' : 'Out';?>
@@ -186,7 +186,7 @@ if(empty($id))
                         } else {
                             if(isset($_POST['delete_visitor_id'])){
                                 $id_to_delete = $_POST['delete_visitor_id'];
-                                $stmt = $conn->prepare("DELETE FROM tbl_visitors WHERE id=?");
+                                $stmt = $conn->prepare("DELETE FROM vms_visitors WHERE id=?");
                                 $stmt->bind_param("i", $id_to_delete);
                                 if ($stmt->execute()) {
                                     echo "<script>alert('Visitor deleted successfully');</script>";
@@ -200,9 +200,9 @@ if(empty($id))
                                 SELECT 
                                     v.*, 
                                     COALESCE(a.user_name, m.member_name) AS added_by_name 
-                                FROM tbl_visitors v 
-                                LEFT JOIN tbl_admin a ON v.added_by = a.id 
-                                LEFT JOIN tbl_members m ON v.added_by = m.id 
+                                FROM vms_visitors v 
+                                LEFT JOIN vms_admin a ON v.added_by = a.id 
+                                LEFT JOIN vms_members m ON v.added_by = m.id 
                                 ORDER BY v.roll_number ASC, v.created_at DESC
                             ");
                             $sn = 1;
@@ -212,10 +212,10 @@ if(empty($id))
                                 <tr>
                                     <td><?php echo $sn;?></td>
                                     <td><?php echo htmlspecialchars($row['roll_number']?? 'N/A');?></td>
-                                    <td><?php echo htmlspecialchars($row['name']);?></td>
-                                    <td><?php echo htmlspecialchars($row['email']);?></td>
+                                    <td><?php echo htmlspecialchars($row['name'] ?? 'N/A');?></td>
+                                    <td><?php echo htmlspecialchars($row['email'] ?? 'N/A');?></td>
                                     <td><?php echo isset($row['phone'])? htmlspecialchars($row['phone']) : 'N/A';?></td>
-                                    <td><?php echo htmlspecialchars($row['department']);?></td>
+                                    <td><?php echo htmlspecialchars($row['department'] ?? 'N/A');?></td>
                                     <td>
                                         <span class="badge <?php echo $row['status']==1? 'text-bg-success-subtle text-success border border-success' : 'text-bg-danger-subtle text-danger border border-danger';?>">
                                             <?php echo $row['status']==1? 'In' : 'Out';?>
@@ -280,9 +280,9 @@ if(empty($id))
                        ?>
                             <tr>
                                 <td><?php echo $sn_reg;?></td>
-                                <td><?php echo htmlspecialchars($row_reg['name']);?></td>
-                                <td><?php echo htmlspecialchars($row_reg['email']);?></td>
-                                <td><?php echo htmlspecialchars($row_reg['event']);?></td>
+                                <td><?php echo htmlspecialchars($row_reg['name'] ?? 'N/A');?></td>
+                                <td><?php echo htmlspecialchars($row_reg['email'] ?? 'N/A');?></td>
+                                <td><?php echo htmlspecialchars($row_reg['event'] ?? 'N/A');?></td>
                                 <td><?php echo!empty($row_reg['event_date'])? date('M j, Y', strtotime($row_reg['event_date'])) : 'N/A';?></td>
                                 <td><?php echo date('M j, Y H:i', strtotime($row_reg['created_at']));?></td>
                                 <td>

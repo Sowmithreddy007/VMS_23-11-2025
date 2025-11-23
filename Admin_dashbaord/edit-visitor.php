@@ -10,7 +10,7 @@ if(empty($id)) {
 }
 
 $id = $_GET['id'];
-$fetch_query = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE id='$id'");
+$fetch_query = mysqli_query($conn, "SELECT * FROM vms_visitors WHERE id='$id'");
 $row = mysqli_fetch_assoc($fetch_query);
 
 $popup_message = '';
@@ -27,14 +27,14 @@ if(isset($_POST['sv-vstr'])) {
 
     if($status == 0) {
         $update_visitor = mysqli_query($conn, "
-            UPDATE tbl_visitors 
+            UPDATE vms_visitors 
             SET name='$fullname', email='$email', mobile='$mobile',
                 address='$address', department='$department', status='$status', out_time=NOW() 
             WHERE id='$id'
         ");
     } else {
         $update_visitor = mysqli_query($conn, "
-            UPDATE tbl_visitors 
+            UPDATE vms_visitors 
             SET name='$fullname', email='$email', mobile='$mobile',
                 address='$address', department='$department', status='$status' 
             WHERE id='$id'

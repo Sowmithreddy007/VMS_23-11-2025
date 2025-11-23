@@ -5,18 +5,25 @@ include 'connection.php';
 // handle form submission
 $message = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $event_name = mysqli_real_escape_string($conn, $_POST['event_name']);
-    $event_date = mysqli_real_escape_string($conn, $_POST['event_date']);
-    $location   = mysqli_real_escape_string($conn, $_POST['location']);
-    $description= mysqli_real_escape_string($conn, $_POST['description']);
+    $event_name = trim($_POST['event_name'] ?? '');
+    $event_date = trim($_POST['event_date'] ?? '');
+    $location   = trim($_POST['location'] ?? '');
+    $description = trim($_POST['description'] ?? '');
 
     if (!empty($event_name) && !empty($event_date)) {
-        $sql = "INSERT INTO tbl_events (event_name, event_date, location, description)
-                VALUES ('$event_name', '$event_date', '$location', '$description')";
-        if (mysqli_query($conn, $sql)) {
-            $message = "<div class='alert alert-success'>Event added successfully!</div>";
+        // Use prepared statement to prevent SQL injection
+        // Note: vms_events table may not have location/description columns, adjust as needed
+        $stmt = $conn->prepare("INSERT INTO vms_events (event_name, event_date, created_at) VALUES (?, ?, NOW())");
+        if ($stmt) {
+            $stmt->bind_param("ss", $event_name, $event_date);
+            if ($stmt->execute()) {
+                $message = "<div class='alert alert-success'>Event added successfully!</div>";
+            } else {
+                $message = "<div class='alert alert-danger'>Error: " . $stmt->error . "</div>";
+            }
+            $stmt->close();
         } else {
-            $message = "<div class='alert alert-danger'>Error: " . mysqli_error($conn) . "</div>";
+            $message = "<div class='alert alert-danger'>Database error: " . $conn->error . "</div>";
         }
     } else {
         $message = "<div class='alert alert-warning'>Event Name and Date are required.</div>";

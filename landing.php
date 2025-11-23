@@ -13,9 +13,9 @@ if (isset($_POST['login_btn'])) {
     $role  = $_POST['role'];
 
     if ($role === "admin") {
-        $select_query = mysqli_query($conn, "SELECT id, user_name FROM tbl_admin WHERE emailid='$email' AND password='$pwd'");
+        $select_query = mysqli_query($conn, "SELECT id, user_name FROM vms_admin WHERE emailid='$email' AND password='$pwd'");
     } else {
-        $select_query = mysqli_query($conn, "SELECT id, member_name FROM tbl_members WHERE emailid='$email' AND password='$pwd'");
+        $select_query = mysqli_query($conn, "SELECT id, member_name FROM vms_members WHERE emailid='$email' AND password='$pwd'");
     }
 
     if (mysqli_num_rows($select_query) > 0) {
@@ -78,9 +78,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['alumni_submit'])) {
             $alumni_id = $stmt->insert_id;
             $stmt->close();
 
-            // Insert into tbl_visitors
+            // Insert into vms_visitors
             $stmt = $conn->prepare(
-                "INSERT INTO tbl_visitors 
+                "INSERT INTO vms_visitors 
                 (name, email, phone, department, roll_number, added_by, status, registration_type, visitor_type, event_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             );
@@ -415,7 +415,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['alumni_submit'])) {
                 <?php if ($alumni_error): ?>
                     <div class="error-message">
                         <i class="fas fa-exclamation-circle"></i>
-                        <p><?php echo htmlspecialchars($alumni_error); ?></p>
+                        <p><?php echo htmlspecialchars($alumni_error ?? ''); ?></p>
                     </div>
                 <?php endif; ?>
                 

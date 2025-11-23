@@ -10,11 +10,11 @@ if (!isset($_SESSION['id'])) {
 $event_id = $_GET['event_id'] ?? 0;
 
 // Fetch event name
-$event = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_name FROM tbl_events WHERE event_id = $event_id"));
+$event = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_name FROM vms_events WHERE event_id = $event_id"));
 $event_name = $event['event_name'] ?? "Unknown Event";
 
 // Fetch visitors
-$visitors = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE event_id = $event_id");
+$visitors = mysqli_query($conn, "SELECT * FROM vms_visitors WHERE event_id = $event_id");
 ?>
 <!DOCTYPE html>
 <html>

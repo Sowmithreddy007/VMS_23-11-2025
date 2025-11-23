@@ -25,7 +25,7 @@ if($role!= 'member') {
 // Get visitor ID
 // -----------------------------
 $visitor_id = $_GET['id']?? 0;
-$fetch_query = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE id='$visitor_id'");
+$fetch_query = mysqli_query($conn, "SELECT * FROM vms_visitors WHERE id='$visitor_id'");
 $row = mysqli_fetch_assoc($fetch_query);
 
 // -----------------------------
@@ -39,19 +39,23 @@ $popup_type = '';
 // -----------------------------
 if(isset($_POST['sv-vstr'])) {
 
-    $fullname   = $_POST['fullname'];
-    $email    = $_POST['email'];
-    $mobile     = $_POST['mobile'];
-    $address    = $_POST['address'];
-    $department = $_POST['department'];
-    $gender     = $_POST['gender'];
-    $year       = $_POST['year_of_graduation'];
-    $roll_number = $_POST['roll_number'];
-    $status     = $_POST['status'];
+    $fullname   = htmlspecialchars($_POST['fullname'] ?? '');
+    $email    = filter_var($_POST['email'] ?? '', FILTER_SANITIZE_EMAIL);
+    $mobile     = htmlspecialchars($_POST['mobile'] ?? '');
+    $address    = htmlspecialchars($_POST['address'] ?? '');
+    $department = htmlspecialchars($_POST['department'] ?? '');
+    $gender     = htmlspecialchars($_POST['gender'] ?? '');
+    $year       = (int)($_POST['year_of_graduation'] ?? 0);
+    $roll_number = htmlspecialchars($_POST['roll_number'] ?? '');
+    $status     = (int)($_POST['status'] ?? 0);
+    
+    // Handle goodies distribution if selected
+    $goodie_name = isset($_POST['goodie_name']) ? htmlspecialchars($_POST['goodie_name']) : '';
+    $goodie_quantity = isset($_POST['goodie_quantity']) ? (int)$_POST['goodie_quantity'] : 0;
 
-    $sql = "UPDATE tbl_visitors
+    $sql = "UPDATE vms_visitors
             SET name=?, email=?, mobile=?, address=?, department=?, gender=?, year_of_graduation=?, roll_number=?, status=?";
-    $params = "ssssssssi";
+    $params = "ssssssisi";
     $values = [$fullname, $email, $mobile, $address, $department, $gender, $year, $roll_number, $status];
 
     if($status == 0) {
@@ -67,6 +71,20 @@ if(isset($_POST['sv-vstr'])) {
     if($stmt->execute()) {
         $popup_message = "Visitor updated successfully!";
         $popup_type = "success";
+        
+        // Handle goodies distribution if selected
+        if (!empty($goodie_name) && $goodie_quantity > 0) {
+            // Insert goodies distribution record
+            $dist_stmt = $conn->prepare("INSERT INTO vms_goodies_distribution (visitor_id, goodie_name, quantity, distribution_time) VALUES (?, ?, ?, NOW())");
+            $dist_stmt->bind_param("isi", $visitor_id, $goodie_name, $goodie_quantity);
+            if ($dist_stmt->execute()) {
+                $popup_message .= " Goodies distributed successfully!";
+            } else {
+                $popup_message .= " Error distributing goodies: " . $dist_stmt->error;
+                $popup_type = "warning";
+            }
+            $dist_stmt->close();
+        }
     } else {
         $popup_message = "Error updating visitor: ". $stmt->error;
         $popup_type = "danger";
@@ -92,7 +110,7 @@ if(isset($_POST['sv-vstr'])) {
                         <label class="col-lg-4 col-form-label">Name</label>
                         <div class="col-lg-6">
                             <input type="text" name="fullname" class="form-control"
-                                value="<?php echo htmlspecialchars($row['name']);?>"
+                                value="<?php echo htmlspecialchars($row['name'] ?? '');?>"
                                 pattern="[A-Za-z ]{3,50}"
                                 title="3-50 alphabetic characters" required>
                             <div class="invalid-feedback">Please enter a valid name (3-50 letters)</div>
@@ -102,21 +120,21 @@ if(isset($_POST['sv-vstr'])) {
                     <div class="form-group row">
                         <label class="col-lg-4 col-form-label">Email</label>
                         <div class="col-lg-6">
-                            <input type="email" name="email" class="form-control" value="<?php echo htmlspecialchars($row['email']);?>" required>
+                            <input type="email" name="email" class="form-control" value="<?php echo htmlspecialchars($row['email'] ?? '');?>" required>
                         </div>
                     </div>
                     <!-- Mobile -->
                     <div class="form-group row">
                         <label class="col-lg-4 col-form-label">Mobile</label>
                         <div class="col-lg-6">
-                            <input type="text" name="mobile" class="form-control" value="<?php echo htmlspecialchars($row['mobile']);?>" required>
+                            <input type="text" name="mobile" class="form-control" value="<?php echo htmlspecialchars($row['mobile'] ?? '');?>" required>
                         </div>
                     </div>
                     <!-- Address -->
                     <div class="form-group row">
                         <label class="col-lg-4 col-form-label">Address</label>
                         <div class="col-lg-6">
-                            <textarea name="address" class="form-control" required><?php echo htmlspecialchars($row['address']);?></textarea>
+                            <textarea name="address" class="form-control" required><?php echo htmlspecialchars($row['address'] ?? '');?></textarea>
                         </div>
                     </div>
                     <!-- Department -->
@@ -126,7 +144,7 @@ if(isset($_POST['sv-vstr'])) {
                             <select name="department" class="form-control" required>
                                 <option value="">Select Department</option>
                                 <?php
-                                $select_department = mysqli_query($conn,"SELECT * FROM tbl_department WHERE status=1 ORDER BY department ASC");
+                                $select_department = mysqli_query($conn,"SELECT * FROM vms_department WHERE status=1 ORDER BY department ASC");
                                 while($dept = mysqli_fetch_assoc($select_department)){
                                     $selected = ($row['department'] == $dept['department'])? 'selected' : '';
                                     echo "<option value='".$dept['department']."' ".$selected.">".$dept['department']."</option>";
@@ -164,21 +182,21 @@ if(isset($_POST['sv-vstr'])) {
                     <div class="form-group row">
                         <label class="col-lg-4 col-form-label">Roll Number</label>
                         <div class="col-lg-6">
-                            <input type="text" name="roll_number" class="form-control" value="<?php echo htmlspecialchars($row['roll_number']);?>" required>
+                            <input type="text" name="roll_number" class="form-control" value="<?php echo htmlspecialchars($row['roll_number'] ?? '');?>" required>
                         </div>
                     </div>
                     <!-- In Time -->
                     <div class="form-group row">
                         <label class="col-lg-4 col-form-label">In Time</label>
                         <div class="col-lg-6">
-                            <input type="text" class="form-control" value="<?php echo htmlspecialchars($row['in_time']);?>" readonly>
+                            <input type="text" class="form-control" value="<?php echo htmlspecialchars($row['in_time'] ?? 'N/A');?>" readonly>
                         </div>
                     </div>
                     <!-- Out Time -->
                     <div class="form-group row">
                         <label class="col-lg-4 col-form-label">Out Time</label>
                         <div class="col-lg-6">
-                            <input type="text" class="form-control" value="<?php echo htmlspecialchars($row['out_time']?: 'N/A');?>" readonly>
+                            <input type="text" class="form-control" value="<?php echo htmlspecialchars($row['out_time'] ?? 'N/A');?>" readonly>
                         </div>
                     </div>
                     <!-- Status -->
@@ -191,20 +209,28 @@ if(isset($_POST['sv-vstr'])) {
                             </select>
                         </div>
                     </div>
-                    <!-- Goodies -->
+                    <!-- Goodies Distribution Section -->
                     <div class="form-group row">
-                        <label class="col-lg-4 col-form-label">Goodies</label>
+                        <label class="col-lg-4 col-form-label">Distribute Goodies</label>
                         <div class="col-lg-6">
-                            <select name="goodies" class="form-control" required>
-                                <option value="">Select Goodies</option>
-                                <?php
-                                $select_goodies = mysqli_query($conn,"SELECT * FROM tbl_goodies WHERE status=1 ORDER BY name ASC");
-                                while($goodie = mysqli_fetch_assoc($select_goodies)){
-                                    $selected = ($row['goodies'] == $goodie['name'])? 'selected' : '';
-                                    echo "<option value='".$goodie['name']."' ".$selected.">".$goodie['name']."</option>";
-                                }
-                               ?>
-                            </select>
+                            <div class="row">
+                                <div class="col-md-8 mb-2">
+                                    <select name="goodie_name" class="form-control">
+                                        <option value="">Select Goodie</option>
+                                        <?php
+                                        // Fetch available inventory items
+                                        $inventory_query = mysqli_query($conn, "SELECT item_name FROM vms_inventory WHERE status='Available' AND total_stock > used_count ORDER BY item_name ASC");
+                                        while($item = mysqli_fetch_assoc($inventory_query)) {
+                                            echo "<option value='".$item['item_name']."'>".$item['item_name']."</option>";
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <input type="number" name="goodie_quantity" class="form-control" placeholder="Qty" min="1" max="100" value="1">
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">Select a goodie and quantity to distribute</small>
                         </div>
                     </div>
                     <div class="form-group row">

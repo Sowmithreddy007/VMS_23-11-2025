@@ -16,7 +16,7 @@ $output = fopen('php://output', 'w');
 fputcsv($output, array('Item Name', 'Total Stock', 'Used Count', 'Status', 'Description', 'Last Updated'));
 
 // Build the query based on filters
-$sql = "SELECT * FROM tbl_inventory WHERE 1=1";
+$sql = "SELECT * FROM vms_inventory WHERE 1=1";
 
 // Apply filters if they exist in the URL
 if (isset($_GET['status']) && !empty($_GET['status'])) {

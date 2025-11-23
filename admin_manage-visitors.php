@@ -51,7 +51,7 @@ if(empty($id))
           <select class="form-control" id="department" name="department">
             <option value="">All Departments</option>
             <?php
-            $fetch_department = mysqli_query($conn, "select * from tbl_department");
+            $fetch_department = mysqli_query($conn, "select * from vms_department");
             while($row = mysqli_fetch_array($fetch_department)){
             ?>
             <option value="<?php echo $row['department']; ?>"><?php echo $row['department']; ?></option>
@@ -92,22 +92,22 @@ if(empty($id))
             <?php
             if(isset($_REQUEST['srh-btn']))
             {
-              $from_date = $_POST['from_date'];
-              $to_date = $_POST['to_date'];
-              $dept = $_POST['department'];
-              $from_date = date('Y-m-d', strtotime($from_date));
-              $to_date = date('Y-m-d', strtotime($to_date));
+                $from_date = $_POST['from_date'] ?? '';
+                $to_date = $_POST['to_date'] ?? '';
+                $dept = $_POST['department'] ?? '';
+                $from_date = date('Y-m-d', strtotime($from_date ?: 'today'));
+                $to_date = date('Y-m-d', strtotime($to_date ?: 'today'));
 
-              $search_query = mysqli_query($conn, "select * from tbl_visitors where DATE(in_time)>='$from_date' and DATE(in_time)<='$to_date' or department='$dept'");
+              $search_query = mysqli_query($conn, "select * from vms_visitors where DATE(in_time)>='$from_date' and DATE(in_time)<='$to_date' or department='$dept'");
               $sn = 1;
               while($row = mysqli_fetch_array($search_query))
             { ?>
               <tr>
                 <td><?php echo $sn; ?></td>
-                <td><?php echo htmlspecialchars($row['name']); ?></td>
-                <td><?php echo htmlspecialchars($row['email']); ?></td>
-                <td><?php echo htmlspecialchars($row['phone']); ?></td>
-                <td><?php echo htmlspecialchars($row['department']); ?></td>
+                <td><?php echo htmlspecialchars($row['name'] ?? 'N/A'); ?></td>
+                <td><?php echo htmlspecialchars($row['email'] ?? 'N/A'); ?></td>
+                <td><?php echo htmlspecialchars($row['phone'] ?? 'N/A'); ?></td>
+                <td><?php echo htmlspecialchars($row['department'] ?? 'N/A'); ?></td>
                 <td>
                   <span class="badge <?php echo $row['status']==1 ? 'text-bg-success-subtle text-success border border-success' : 'text-bg-danger-subtle text-danger border border-danger'; ?>">
                     <?php echo $row['status']==1 ? 'In' : 'Out'; ?>
@@ -128,19 +128,19 @@ if(empty($id))
             } else {
               if(isset($_GET['ids'])){
                 $id = $_GET['ids'];
-                $delete_query = mysqli_query($conn, "delete from tbl_visitors where id='$id'");
+                $delete_query = mysqli_query($conn, "delete from vms_visitors where id='$id'");
               }
-              $select_query = mysqli_query($conn, "select * from tbl_visitors ORDER BY created_at DESC");
+              $select_query = mysqli_query($conn, "select * from vms_visitors ORDER BY created_at DESC");
               $sn = 1;
               while($row = mysqli_fetch_array($select_query))
               {
             ?>
             <tr>
               <td><?php echo $sn; ?></td>
-              <td><?php echo htmlspecialchars($row['name']); ?></td>
-              <td><?php echo htmlspecialchars($row['email']); ?></td>
-              <td><?php echo htmlspecialchars($row['phone']); ?></td>
-              <td><?php echo htmlspecialchars($row['department']); ?></td>
+              <td><?php echo htmlspecialchars($row['name'] ?? 'N/A'); ?></td>
+              <td><?php echo htmlspecialchars($row['email'] ?? 'N/A'); ?></td>
+              <td><?php echo htmlspecialchars($row['phone'] ?? 'N/A'); ?></td>
+              <td><?php echo htmlspecialchars($row['department'] ?? 'N/A'); ?></td>
               <td>
                 <span class="badge <?php echo $row['status']==1 ? 'text-bg-success-subtle text-success border border-success' : 'text-bg-danger-subtle text-danger border border-danger'; ?>">
                   <?php echo $row['status']==1 ? 'In' : 'Out'; ?>
@@ -200,9 +200,9 @@ if(empty($id))
             ?>
             <tr>
               <td><?php echo $sn_reg; ?></td>
-              <td><?php echo htmlspecialchars($row_reg['name']); ?></td>
-              <td><?php echo htmlspecialchars($row_reg['email']); ?></td>
-              <td><?php echo htmlspecialchars($row_reg['event']); ?></td>
+              <td><?php echo htmlspecialchars($row_reg['name'] ?? 'N/A'); ?></td>
+              <td><?php echo htmlspecialchars($row_reg['email'] ?? 'N/A'); ?></td>
+              <td><?php echo htmlspecialchars($row_reg['event'] ?? 'N/A'); ?></td>
               <td><?php echo !empty($row_reg['event_date']) ? date('M j, Y', strtotime($row_reg['event_date'])) : 'N/A'; ?></td>
               <td><?php echo date('M j, Y H:i', strtotime($row_reg['created_at'])); ?></td>
               <td>

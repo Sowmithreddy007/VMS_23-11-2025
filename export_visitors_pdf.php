@@ -16,13 +16,13 @@ if ($department !== '') {
 }
 if ($eventName !== '') {
     $ename = mysqli_real_escape_string($conn, $eventName);
-    $erow = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM tbl_events WHERE event_name='$ename' LIMIT 1"));
+    $erow = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM vms_events WHERE event_name='$ename' LIMIT 1"));
     if ($erow) { $where .= " AND event_id=" . (int)$erow['event_id']; }
 }
 
 // Select fields including roll_number and year_of_graduation
 $result = mysqli_query($conn, "SELECT name,email,phone,department,roll_number,year_of_graduation,in_time,out_time 
-FROM tbl_visitors $where ORDER BY in_time DESC");
+FROM vms_visitors $where ORDER BY in_time DESC");
 
 // Build HTML table rows
 $rows = '';

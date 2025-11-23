@@ -21,28 +21,28 @@ USE vms_db;
 
 - Core tables:
 ```sql
-CREATE TABLE IF NOT EXISTS tbl_admin (
+CREATE TABLE IF NOT EXISTS vms_admin (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_name VARCHAR(100) NOT NULL,
   emailid VARCHAR(150) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS tbl_members (
+CREATE TABLE IF NOT EXISTS vms_members (
   id INT AUTO_INCREMENT PRIMARY KEY,
   member_name VARCHAR(100) NOT NULL,
   emailid VARCHAR(150) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS tbl_events (
+CREATE TABLE IF NOT EXISTS vms_events (
   event_id INT AUTO_INCREMENT PRIMARY KEY,
   event_name VARCHAR(150) NOT NULL,
   event_date DATE NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS tbl_visitors (
+CREATE TABLE IF NOT EXISTS vms_visitors (
   id INT AUTO_INCREMENT PRIMARY KEY,
   event_id INT NOT NULL,
   name VARCHAR(120) NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS tbl_visitors (
   phone VARCHAR(30) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_visitors_event FOREIGN KEY (event_id)
-    REFERENCES tbl_events(event_id) ON DELETE CASCADE
+    REFERENCES vms_events(event_id) ON DELETE CASCADE
 );
 ```
 
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS event_registrations (
 
 - Seed admin user (MD5 to match existing code):
 ```sql
-INSERT INTO tbl_admin (user_name, emailid, password)
+INSERT INTO vms_admin (user_name, emailid, password)
 VALUES ('Administrator', 'admin@example.com', MD5('admin123'))
 ON DUPLICATE KEY UPDATE user_name=VALUES(user_name);
 ```

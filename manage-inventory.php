@@ -104,7 +104,7 @@ $breadcrumbs = [
                     die("CSRF token validation failed");
                 }
                 $id = intval($_POST['delete_id']);
-                $stmt = $conn->prepare("DELETE FROM tbl_inventory WHERE id = ?");
+                $stmt = $conn->prepare("DELETE FROM vms_inventory WHERE id = ?");
                 $stmt->bind_param("i", $id);
                 if($stmt->execute()) {
                     echo "<script>alert('Inventory item deleted successfully');</script>";
@@ -115,19 +115,27 @@ $breadcrumbs = [
             }
             
             // Build the base query
-            $sql = "SELECT * FROM tbl_inventory WHERE 1=1";
+            $sql = "SELECT * FROM vms_inventory WHERE 1=1";
             $params = [];
 
+            // Apply filters using prepared statement
+            $params = [];
+            $types = '';
+            
             // Apply status filter
             if (isset($_GET['status']) && !empty($_GET['status'])) {
-                $status = mysqli_real_escape_string($conn, $_GET['status']);
-                $sql .= " AND status = '$status'";
+                $status = trim($_GET['status']);
+                $sql .= " AND status = ?";
+                $params[] = $status;
+                $types .= 's';
             }
 
             // Apply item name filter
             if (isset($_GET['item_name']) && !empty($_GET['item_name'])) {
-                $item_name = mysqli_real_escape_string($conn, $_GET['item_name']);
-                $sql .= " AND item_name LIKE '%$item_name%'";
+                $item_name = trim($_GET['item_name']);
+                $sql .= " AND item_name LIKE ?";
+                $params[] = '%' . $item_name . '%';
+                $types .= 's';
             }
 
             // Apply stock level filter
@@ -143,19 +151,31 @@ $breadcrumbs = [
             }
 
             $sql .= " ORDER BY created_at DESC";
-            $select_query = mysqli_query($conn, $sql);
+            
+            // Use prepared statement
+            $stmt = $conn->prepare($sql);
+            if ($stmt) {
+                if (!empty($params)) {
+                    $stmt->bind_param($types, ...$params);
+                }
+                $stmt->execute();
+                $select_query = $stmt->get_result();
+            } else {
+                // Fallback to regular query if prepare fails
+                $select_query = mysqli_query($conn, $sql);
+            }
             $sn = 1;
-            while($row = mysqli_fetch_array($select_query))
-            {
+            if ($select_query) {
+                while($row = $select_query->fetch_array()) {
             ?>
             <tr>
               <td><?php echo $sn; ?></td>
-              <td><?php echo htmlspecialchars($row['item_name']); ?></td>
-              <td><?php echo htmlspecialchars($row['total_stock']); ?></td>
-              <td><?php echo htmlspecialchars($row['used_count']); ?></td>
+              <td><?php echo htmlspecialchars($row['item_name'] ?? 'N/A'); ?></td>
+              <td><?php echo htmlspecialchars((string)($row['total_stock'] ?? '0')); ?></td>
+              <td><?php echo htmlspecialchars((string)($row['used_count'] ?? '0')); ?></td>
               <td>
-                <span class="badge <?php echo $row['status'] == 'Available' ? 'text-bg-success-subtle text-success border border-success' : 'text-bg-warning-subtle text-warning border border-warning'; ?>">
-                  <?php echo htmlspecialchars($row['status']); ?>
+                <span class="badge <?php echo ($row['status'] ?? '') == 'Available' ? 'text-bg-success-subtle text-success border border-success' : 'text-bg-warning-subtle text-warning border border-warning'; ?>">
+                  <?php echo htmlspecialchars($row['status'] ?? 'N/A'); ?>
                 </span>
               </td>
               <td><?php echo date('M d, Y', strtotime($row['updated_at'])); ?></td>
@@ -174,14 +194,17 @@ $breadcrumbs = [
                 </div>
               </td>
             </tr>
-            <?php $sn++; } ?>
+            <?php 
+                $sn++; 
+                }
+            } ?>
           </tbody>
         </table>
       </div>
       <div class="d-flex justify-content-between align-items-center mt-3">
         <span class="muted">
           <?php
-          $total_items = mysqli_num_rows($select_query);
+          $total_items = $select_query ? $select_query->num_rows : 0;
           echo "Showing " . $total_items . " inventory item" . ($total_items != 1 ? 's' : '');
           if (isset($_GET['status']) || isset($_GET['item_name']) || isset($_GET['stock_level'])) {
               echo " (filtered)";

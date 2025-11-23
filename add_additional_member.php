@@ -41,8 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // Insert into tbl_visitors with relation info
-    $sql = "INSERT INTO tbl_visitors (event_id, name, email, mobile, address, department, gender, year_of_graduation, in_time, status, added_by, relation) 
+    // Insert into vms_visitors with relation info
+    $sql = "INSERT INTO vms_visitors (event_id, name, email, mobile, address, department, gender, year_of_graduation, in_time, status, added_by, relation) 
             VALUES (?, ?, ?, ?, '', ?, ?, '', NOW(), 1, ?, ?)";
     
     $stmt = $conn->prepare($sql);

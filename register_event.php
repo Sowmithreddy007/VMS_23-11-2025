@@ -36,7 +36,7 @@ if (!$event_id || !$email) {
 }
 
 // Check if event exists and get event name
-$event_check = mysqli_query($conn, "SELECT * FROM tbl_events WHERE event_id='$event_id'");
+$event_check = mysqli_query($conn, "SELECT * FROM vms_events WHERE event_id='$event_id'");
 if (mysqli_num_rows($event_check) == 0) {
     echo json_encode(['success' => false, 'message' => 'Event not found']);
     exit();

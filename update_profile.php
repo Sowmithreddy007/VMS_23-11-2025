@@ -26,14 +26,14 @@ if (empty($full_name) || empty($email)) {
 }
 
 // Check if email already exists for another user
-$email_check = mysqli_query($conn, "SELECT id FROM tbl_members WHERE emailid='$email' AND id != '$user_id'");
+$email_check = mysqli_query($conn, "SELECT id FROM vms_members WHERE emailid='$email' AND id != '$user_id'");
 if (mysqli_num_rows($email_check) > 0) {
     echo json_encode(['success' => false, 'message' => 'Email already exists for another user']);
     exit();
 }
 
 // Update member profile
-$update_query = mysqli_query($conn, "UPDATE tbl_members SET 
+$update_query = mysqli_query($conn, "UPDATE vms_members SET 
     member_name = '$full_name',
     emailid = '$email',
     department = '$department',

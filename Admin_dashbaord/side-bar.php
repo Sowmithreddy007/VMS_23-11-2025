@@ -4,7 +4,7 @@ if (!isset($conn)) {
 }
 
 // Fetch events
-$events_res = mysqli_query($conn, "SELECT event_id, event_name FROM tbl_events ORDER BY event_date DESC");
+$events_res = mysqli_query($conn, "SELECT event_id, event_name FROM vms_events ORDER BY event_date DESC");
 $has_events = ($events_res && mysqli_num_rows($events_res) > 0);
 ?>
 

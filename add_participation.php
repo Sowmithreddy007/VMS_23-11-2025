@@ -13,7 +13,7 @@ $popup_message = '';
 $popup_type = '';
 
 // Fetch events for selection
-$events = mysqli_query($conn, "SELECT event_id, event_name FROM tbl_events ORDER BY event_date DESC");
+$events = mysqli_query($conn, "SELECT event_id, event_name FROM vms_events ORDER BY event_date DESC");
 
 // Handle Add Participation
 if(isset($_POST['sbt-part'])) {
@@ -26,12 +26,12 @@ if(isset($_POST['sbt-part'])) {
     $popup_type = "danger";
   } else {
     // Check if activity already exists for this event
-    $check_sql = "SELECT * FROM tbl_event_participation WHERE activity_name = '$activity_name' AND event_id = $event_id";
+    $check_sql = "SELECT * FROM vms_event_participation WHERE activity_name = '$activity_name' AND event_id = $event_id";
     $result = mysqli_query($conn, $check_sql);
         
     if (mysqli_num_rows($result) > 0) {
       // Update existing activity for this event
-      $update_sql = "UPDATE tbl_event_participation SET participant_count = participant_count + $participant_count WHERE activity_name = '$activity_name' AND event_id = $event_id";
+      $update_sql = "UPDATE vms_event_participation SET participant_count = participant_count + $participant_count WHERE activity_name = '$activity_name' AND event_id = $event_id";
       if (mysqli_query($conn, $update_sql)) {
         $popup_message = "Participation updated successfully!";
         $popup_type = "success";
@@ -41,7 +41,7 @@ if(isset($_POST['sbt-part'])) {
       }
     } else {
       // Insert new activity scoped to event
-      $insert_sql = "INSERT INTO tbl_event_participation (event_id, activity_name, participant_count)
+      $insert_sql = "INSERT INTO vms_event_participation (event_id, activity_name, participant_count)
               VALUES ($event_id, '$activity_name', $participant_count)";
       if (mysqli_query($conn, $insert_sql)) {
         $popup_message = "Participation recorded successfully!";

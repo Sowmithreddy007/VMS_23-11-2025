@@ -44,7 +44,7 @@ function create_visitor($name, $roll_number, $year, $branch, $conn) {
     );
     
     try {
-        $stmt = $conn->prepare("INSERT INTO tbl_visitors (event_id, name, roll_number, year_of_graduation, branch, added_by, registration_type) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt = $conn->prepare("INSERT INTO vms_visitors (event_id, name, roll_number, year_of_graduation, branch, added_by, registration_type) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $stmt->bind_param("isissis", $data['event_id'], $data['name'], $data['roll_number'], $data['year_of_graduation'], $data['branch'], $data['added_by'], $data['registration_type']);
         $stmt->execute();
         $stmt->close();

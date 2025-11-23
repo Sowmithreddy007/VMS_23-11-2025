@@ -11,7 +11,7 @@ if (empty($id)) {
 
 // Get event_id for Nostalgia
 $event_name = 'Nostalgia';
-$event_query = mysqli_query($conn, "SELECT event_id FROM tbl_events WHERE event_name = '$event_name'");
+$event_query = mysqli_query($conn, "SELECT event_id FROM vms_events WHERE event_name = '$event_name'");
 $event = mysqli_fetch_assoc($event_query);
 $event_id = $event['event_id'] ?? null;
 
@@ -20,26 +20,26 @@ if (!$event_id) {
 }
 
 // ================= Dashboard Stats =================
-$total_visitors = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM tbl_visitors WHERE event_id = $event_id"));
-$checked_in = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM tbl_visitors WHERE event_id = $event_id AND status=1 AND in_time IS NOT NULL"));
-$goodies_given = mysqli_fetch_row(mysqli_query($conn, "SELECT SUM(g.quantity) FROM tbl_goodies_distribution g JOIN tbl_visitors v ON g.visitor_id = v.id WHERE v.event_id = $event_id"));
-$event_participants = mysqli_fetch_row(mysqli_query($conn, "SELECT COALESCE(SUM(participant_count),0) FROM tbl_event_participation WHERE event_id = $event_id"));
+$total_visitors = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM vms_visitors WHERE event_id = $event_id"));
+$checked_in = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM vms_visitors WHERE event_id = $event_id AND status=1 AND in_time IS NOT NULL"));
+$goodies_given = mysqli_fetch_row(mysqli_query($conn, "SELECT SUM(g.quantity) FROM vms_goodies_distribution g JOIN vms_visitors v ON g.visitor_id = v.id WHERE v.event_id = $event_id"));
+$event_participants = mysqli_fetch_row(mysqli_query($conn, "SELECT COALESCE(SUM(participant_count),0) FROM vms_event_participation WHERE event_id = $event_id"));
 
 // ================= Visitor Data =================
-$visitors = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE event_id = $event_id ORDER BY created_at DESC LIMIT 10");
+$visitors = mysqli_query($conn, "SELECT * FROM vms_visitors WHERE event_id = $event_id ORDER BY created_at DESC LIMIT 10");
 
 // ================= Inventory Data =================
-$inventory = mysqli_query($conn, "SELECT * FROM tbl_inventory ORDER BY status, item_name");
+$inventory = mysqli_query($conn, "SELECT * FROM vms_inventory ORDER BY status, item_name");
 
 // ================= Goodies Distribution =================
-$goodies = mysqli_query($conn, "SELECT g.*, v.name as visitor_name FROM tbl_goodies_distribution g LEFT JOIN tbl_visitors v ON g.visitor_id = v.id WHERE v.event_id = $event_id ORDER BY g.distribution_time DESC LIMIT 10");
+$goodies = mysqli_query($conn, "SELECT g.*, v.name as visitor_name FROM vms_goodies_distribution g LEFT JOIN vms_visitors v ON g.visitor_id = v.id WHERE v.event_id = $event_id ORDER BY g.distribution_time DESC LIMIT 10");
 
 // ================= Event Participation =================
-$participation = mysqli_query($conn, "SELECT * FROM tbl_event_participation WHERE event_id = $event_id ORDER BY participant_count DESC");
+$participation = mysqli_query($conn, "SELECT * FROM vms_event_participation WHERE event_id = $event_id ORDER BY participant_count DESC");
 
 // ================= Coordinator Notes =================
-$notes_log = mysqli_query($conn, "SELECT * FROM tbl_coordinator_notes WHERE note_type='LOG' AND event_id = $event_id ORDER BY created_at DESC LIMIT 5");
-$notes_actions = mysqli_query($conn, "SELECT * FROM tbl_coordinator_notes WHERE note_type='ACTION_ITEM' AND event_id = $event_id ORDER BY created_at DESC LIMIT 5");
+$notes_log = mysqli_query($conn, "SELECT * FROM vms_coordinator_notes WHERE note_type='LOG' AND event_id = $event_id ORDER BY created_at DESC LIMIT 5");
+$notes_actions = mysqli_query($conn, "SELECT * FROM vms_coordinator_notes WHERE note_type='ACTION_ITEM' AND event_id = $event_id ORDER BY created_at DESC LIMIT 5");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -289,9 +289,9 @@ $notes_actions = mysqli_query($conn, "SELECT * FROM tbl_coordinator_notes WHERE 
                 <tbody>
                   <?php while($row = mysqli_fetch_assoc($visitors)) { ?>
                   <tr>
-                    <td><?php echo htmlspecialchars($row['name']); ?></td>
-                    <td><?php echo htmlspecialchars($row['department']); ?></td>
-                    <td><?php echo htmlspecialchars($row['in_time']); ?></td>
+                    <td><?php echo htmlspecialchars($row['name'] ?? 'N/A'); ?></td>
+                    <td><?php echo htmlspecialchars($row['department'] ?? 'N/A'); ?></td>
+                    <td><?php echo htmlspecialchars($row['in_time'] ?? 'N/A'); ?></td>
                     <td><?php echo htmlspecialchars($row['out_time'] ?: '—'); ?></td>
                     <td>
                       <span class="badge <?php echo $row['out_time'] ? 'text-bg-success-subtle text-success border border-success' : 'text-bg-primary-subtle text-primary border border-primary'; ?>">

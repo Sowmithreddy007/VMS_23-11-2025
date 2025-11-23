@@ -8,7 +8,7 @@ if(empty($id))
     header("Location: index.php"); 
 }
 $id = $_GET['id'];
-$fetch_query = mysqli_query($conn, "select * from tbl_department where id='$id'");
+$fetch_query = mysqli_query($conn, "select * from vms_department where id='$id'");
 $row = mysqli_fetch_array($fetch_query);
 if(isset($_REQUEST['sv-dpt']))
 {
@@ -16,7 +16,7 @@ if(isset($_REQUEST['sv-dpt']))
 	$department_name = $_POST['deptname'];
   $status = $_POST['status'];
 
-  $update_department = mysqli_query($conn,"update tbl_department set department='$department_name', status='$status' where id='$id'");
+  $update_department = mysqli_query($conn,"update vms_department set department='$department_name', status='$status' where id='$id'");
 
     if($update_department > 0)
     {

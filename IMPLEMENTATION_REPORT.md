@@ -118,7 +118,7 @@ Test Results:
    ↓
 6. Begins database transaction
    ├─ Inserts into alumni_registrations
-   ├─ Inserts into tbl_visitors (synced)
+   ├─ Inserts into vms_visitors (synced)
    └─ Commits transaction
    ↓
 7. Success message displayed
@@ -136,7 +136,7 @@ Test Results:
    ↓
 4. Clicks "Login"
    ↓
-5. Server queries tbl_admin or tbl_members
+5. Server queries vms_admin or vms_members
    ↓
 6. If valid:
    ├─ Sets session variables
@@ -186,7 +186,7 @@ Role-based dashboard access
 ## Database Integration
 
 ### Alumni → Visitor Field Mapping
-| Alumni Form | tbl_visitors |
+| Alumni Form | vms_visitors |
 |---|---|
 | Full Name | name |
 | Roll Number | roll_number |
@@ -219,7 +219,7 @@ cp landing.php /path/to/vms/root/
 - admin_dashboard.php ✓
 - member_dashboard.php ✓
 - alumni_registrations table ✓
-- tbl_visitors table ✓
+- vms_visitors table ✓
 ```
 
 ### 3. Start Application
@@ -359,7 +359,7 @@ Fix:
 ```
 Fix:
 1. Query alumni_registrations table
-2. Query tbl_visitors table for self-registered (added_by IS NULL)
+2. Query vms_visitors table for self-registered (added_by IS NULL)
 3. Verify event_id = 1
 4. Check transaction committed successfully
 ```
@@ -367,7 +367,7 @@ Fix:
 **Issue**: Login not working
 ```
 Fix:
-1. Verify email/password in tbl_admin or tbl_members
+1. Verify email/password in vms_admin or vms_members
 2. Check password is MD5 hashed
 3. Verify role selection is correct
 4. Check session variables set

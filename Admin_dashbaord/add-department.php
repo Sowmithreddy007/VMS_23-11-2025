@@ -12,7 +12,7 @@ if(isset($_REQUEST['sbt-dpt']))
   $deptname = $_POST['deptname'];
   $status = $_POST['status'];
   
-  $insert_department = mysqli_query($conn,"insert into tbl_department set department='$deptname', status='$status'");
+  $insert_department = mysqli_query($conn,"insert into vms_department set department='$deptname', status='$status'");
 
 if($insert_department > 0)
 {

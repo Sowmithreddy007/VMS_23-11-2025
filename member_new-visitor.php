@@ -32,12 +32,12 @@ if (isset($_POST['sbt-vstr'])) {
 
     // Detect phone/mobile column
     $hasMobile = false;
-    $probe = mysqli_query($conn, "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='tbl_visitors' AND COLUMN_NAME='mobile' LIMIT 1");
+    $probe = mysqli_query($conn, "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='vms_visitors' AND COLUMN_NAME='mobile' LIMIT 1");
     if ($probe && mysqli_num_rows($probe) > 0) { $hasMobile = true; }
     $phoneCol = $hasMobile ? 'mobile' : 'phone';
 
     $insert_visitor = mysqli_query($conn, "
-        INSERT INTO tbl_visitors (event_id, full_name, email, $phoneCol, address, department, gender, roll_number,year_of_graduation, in_time)
+        INSERT INTO vms_visitors (event_id, full_name, email, $phoneCol, address, department, gender, roll_number,year_of_graduation, in_time)
 VALUES ('$event_id', '$fullname', '$email', '$phone', '$address', '$department', '$gender', '$roll_number' ,'$year', NOW())
 
     ");
@@ -132,7 +132,7 @@ VALUES ('$event_id', '$fullname', '$email', '$phone', '$address', '$department',
                 <select name="event_id" class="form-select" required>
                   <option value="">Select Event</option>
                   <?php
-                  $select_events = mysqli_query($conn, "SELECT * FROM tbl_events ORDER BY event_name ASC");
+                  $select_events = mysqli_query($conn, "SELECT * FROM vms_events ORDER BY event_name ASC");
                   while ($event = mysqli_fetch_assoc($select_events)) {
                       echo "<option value='".$event['event_id']."'>".$event['event_name']."</option>";
                   }
@@ -144,7 +144,7 @@ VALUES ('$event_id', '$fullname', '$email', '$phone', '$address', '$department',
                 <select name="department" class="form-select" required>
                   <option value="">Select Department</option>
                   <?php
-                  $select_department = mysqli_query($conn, "SELECT * FROM tbl_department WHERE status=1 ORDER BY department ASC");
+                  $select_department = mysqli_query($conn, "SELECT * FROM vms_department WHERE status=1 ORDER BY department ASC");
                   while ($dept = mysqli_fetch_assoc($select_department)) {
                       echo "<option value='".$dept['department']."'>".$dept['department']."</option>";
                   }
@@ -205,7 +205,7 @@ VALUES ('$event_id', '$fullname', '$email', '$phone', '$address', '$department',
           </thead>
           <tbody>
             <?php
-            $recent = mysqli_query($conn, "SELECT * FROM tbl_visitors ORDER BY created_at DESC LIMIT 10");
+            $recent = mysqli_query($conn, "SELECT * FROM vms_visitors ORDER BY created_at DESC LIMIT 10");
             while ($v = mysqli_fetch_assoc($recent)) { ?>
               <tr>
                 <td><?php echo htmlspecialchars($v['name']); ?></td>

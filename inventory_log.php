@@ -2,7 +2,7 @@
 session_start();
 include 'connection.php';
 include 'include/guard_admin.php';
-$logs = mysqli_query($conn, "SELECT * FROM tbl_inventory_log ORDER BY created_at DESC");
+$logs = mysqli_query($conn, "SELECT * FROM vms_inventory_log ORDER BY created_at DESC");
 ?>
 <?php include('include/header.php'); ?>
 <div class="container-fluid">

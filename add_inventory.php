@@ -14,21 +14,27 @@ $popup_type = '';
 
 // Handle Add Inventory
 if(isset($_POST['sbt-inv'])) {
-    $item_name = mysqli_real_escape_string($conn, $_POST['item_name']);
-    $total_stock = intval($_POST['total_stock']);
+    $item_name = trim($_POST['item_name'] ?? '');
+    $total_stock = intval($_POST['total_stock'] ?? 0);
     
     if (empty($item_name) || $total_stock < 0) {
-        $popup_message = "Invalid input data";
+        $popup_message = "Invalid input data. Item name is required and stock must be 0 or greater.";
         $popup_type = "danger";
     } else {
-        $sql = "INSERT INTO tbl_inventory (item_name, total_stock, used_count, status)
-                VALUES ('$item_name', $total_stock, 0, 'Active')";
-        
-        if (mysqli_query($conn, $sql)) {
-            $popup_message = "Inventory item added successfully!";
-            $popup_type = "success";
+        // Use prepared statement to prevent SQL injection
+        $stmt = $conn->prepare("INSERT INTO vms_inventory (item_name, total_stock, used_count, status, created_at) VALUES (?, ?, 0, 'Available', NOW())");
+        if ($stmt) {
+            $stmt->bind_param("si", $item_name, $total_stock);
+            if ($stmt->execute()) {
+                $popup_message = "Inventory item added successfully!";
+                $popup_type = "success";
+            } else {
+                $popup_message = "Error adding inventory item: " . $stmt->error;
+                $popup_type = "danger";
+            }
+            $stmt->close();
         } else {
-            $popup_message = "Error adding inventory item: " . mysqli_error($conn);
+            $popup_message = "Database error: " . $conn->error;
             $popup_type = "danger";
         }
     }

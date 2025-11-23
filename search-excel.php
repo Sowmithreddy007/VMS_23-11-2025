@@ -26,10 +26,10 @@ if ($conn->connect_error) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search'])) {
     error_log("Search initiated with term: " . ($_POST['search_term'] ?? 'empty'));
     error_log("Event ID: " . ($_POST['event_id'] ?? 'not selected'));
-    $search_term = trim($_POST['search_term']);
-    $event_id = intval($_POST['event_id']);
+    $search_term = trim($_POST['search_term'] ?? '');
+    $event_id = intval($_POST['event_id'] ?? 0);
     
-    $sql = "SELECT * FROM tbl_excel_imports WHERE import_status = 'pending'";
+    $sql = "SELECT * FROM vms_excel_imports WHERE import_status = 'pending'";
     $params = [];
     $types = '';
     
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import'])) {
     $import_id = intval($_POST['import_id']);
     
     // Fetch the record from excel imports
-    $stmt = $conn->prepare("SELECT * FROM tbl_excel_imports WHERE id = ?");
+    $stmt = $conn->prepare("SELECT * FROM vms_excel_imports WHERE id = ?");
     $stmt->bind_param("i", $import_id);
     $stmt->execute();
     $record = $stmt->get_result()->fetch_assoc();
@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import'])) {
     
     if ($record) {
         // Insert into main visitors table with added_by and visitor_type
-        $insert_sql = "INSERT INTO tbl_visitors (event_id, name, email, mobile, address, department, gender, year_of_graduation, in_time, status, added_by, visitor_type)
+        $insert_sql = "INSERT INTO vms_visitors (event_id, name, email, mobile, address, department, gender, year_of_graduation, in_time, status, added_by, visitor_type)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), 1, ?, 'regular')";
         $stmt = $conn->prepare($insert_sql);
         $user_id = $_SESSION['id']; // Get the current user ID
@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import'])) {
         
         if ($stmt->execute()) {
             // Update import status to imported
-            $update_sql = "UPDATE tbl_excel_imports SET import_status = 'imported' WHERE id = ?";
+            $update_sql = "UPDATE vms_excel_imports SET import_status = 'imported' WHERE id = ?";
             $stmt2 = $conn->prepare($update_sql);
             $stmt2->bind_param("i", $import_id);
             $stmt2->execute();
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import'])) {
 }
 
 // Fetch events for dropdown
-$events = mysqli_query($conn, "SELECT * FROM tbl_events ORDER BY event_name");
+$events = mysqli_query($conn, "SELECT * FROM vms_events ORDER BY event_name");
 ?>
 <?php include('include/header.php'); ?>
 
@@ -130,8 +130,8 @@ $events = mysqli_query($conn, "SELECT * FROM tbl_events ORDER BY event_name");
     </div>
 
     <?php if (isset($message)): ?>
-    <div class="alert alert-<?php echo $message_type === 'error' ? 'danger' : 'success'; ?> mb-3">
-        <?php echo htmlspecialchars($message); ?>
+    <div class="alert alert-<?php echo htmlspecialchars($message_type === 'error' ? 'danger' : 'success'); ?> mb-3">
+        <?php echo htmlspecialchars($message ?? ''); ?>
     </div>
     <?php endif; ?>
 
@@ -196,13 +196,13 @@ $events = mysqli_query($conn, "SELECT * FROM tbl_events ORDER BY event_name");
                     <tbody>
                         <?php foreach ($search_results as $row): ?>
                         <tr>
-                            <td><?php echo htmlspecialchars($row['name']); ?></td>
-                            <td><?php echo htmlspecialchars($row['email']); ?></td>
-                            <td><?php echo htmlspecialchars($row['mobile']); ?></td>
-                            <td><?php echo htmlspecialchars($row['department']); ?></td>
+                            <td><?php echo htmlspecialchars($row['name'] ?? 'N/A'); ?></td>
+                                <td><?php echo htmlspecialchars($row['email'] ?? 'N/A'); ?></td>
+                                <td><?php echo htmlspecialchars($row['mobile'] ?? 'N/A'); ?></td>
+                                <td><?php echo htmlspecialchars($row['department'] ?? 'N/A'); ?></td>
                             <td>
                                 <?php 
-                                $event_stmt = $conn->prepare("SELECT event_name FROM tbl_events WHERE event_id = ?");
+                                $event_stmt = $conn->prepare("SELECT event_name FROM vms_events WHERE event_id = ?");
                                 $event_stmt->bind_param("i", $row['event_id']);
                                 $event_stmt->execute();
                                 $event_result = $event_stmt->get_result();

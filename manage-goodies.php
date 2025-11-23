@@ -60,7 +60,7 @@ $breadcrumbs = [
             if(isset($_GET['ids'])){
               $id = (int) $_GET['ids'];
               // Perform deletion (ID forced to integer to avoid injection)
-              $delStmt = $conn->prepare("DELETE FROM tbl_goodies_distribution WHERE id = ?");
+              $delStmt = $conn->prepare("DELETE FROM vms_goodies_distribution WHERE id = ?");
               if($delStmt){
                   $delStmt->bind_param("i", $id);
                   $delete_query = $delStmt->execute();
@@ -74,8 +74,8 @@ $breadcrumbs = [
             // Secure goodies listing query
             $sql = "SELECT gd.id, gd.visitor_id, gd.goodie_name, gd.quantity, "
                  . "gd.distributed_by, gd.created_at, v.name AS visitor_name "
-                 . "FROM tbl_goodies_distribution gd "
-                 . "LEFT JOIN tbl_visitors v ON gd.visitor_id = v.id "
+                 . "FROM vms_goodies_distribution gd "
+                 . "LEFT JOIN vms_visitors v ON gd.visitor_id = v.id "
                  . "ORDER BY gd.created_at DESC";
 
       $stmt = $conn->prepare($sql);
@@ -95,10 +95,10 @@ $breadcrumbs = [
             ?>
             <tr>
               <td><?php echo $sn; ?></td>
-              <td><?php echo htmlspecialchars($row['visitor_name']); ?></td>
-              <td><?php echo htmlspecialchars($row['goodie_name']); ?></td>
-              <td><?php echo htmlspecialchars($row['quantity']); ?></td>
-              <td><?php echo htmlspecialchars($row['distributed_by']); ?></td>
+              <td><?php echo htmlspecialchars($row['visitor_name'] ?? 'N/A'); ?></td>
+              <td><?php echo htmlspecialchars($row['goodie_name'] ?? 'N/A'); ?></td>
+              <td><?php echo htmlspecialchars((string)($row['quantity'] ?? '0')); ?></td>
+              <td><?php echo htmlspecialchars($row['distributed_by'] ?? 'N/A'); ?></td>
               <td><?php echo date('M d, Y', strtotime($row['created_at'])); ?></td>
               <td>
                 <div class="d-flex gap-2">

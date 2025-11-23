@@ -14,16 +14,16 @@ $id = $_SESSION['id'];
 $user_role = $_SESSION['role'] ?? 'member';
 
 // Fetch member data from database
-$member_query = mysqli_query($conn, "SELECT * FROM tbl_members WHERE id='$id'");
+$member_query = mysqli_query($conn, "SELECT * FROM vms_members WHERE id='$id'");
 $member_data = mysqli_fetch_assoc($member_query);
 
 // Fetch upcoming events
-$upcoming_events = mysqli_query($conn, "SELECT * FROM tbl_events WHERE event_date >= CURDATE() ORDER BY event_date ASC");
+$upcoming_events = mysqli_query($conn, "SELECT * FROM vms_events WHERE event_date >= CURDATE() ORDER BY event_date ASC");
 
 // Fetch registered events for this member
 $registered_events_query = mysqli_query($conn, "SELECT er.*, e.event_name, e.event_date 
                                                 FROM event_registrations er 
-                                                JOIN tbl_events e ON er.event = e.event_name 
+                                                JOIN vms_events e ON er.event = e.event_name 
                                                 WHERE er.user_id='$id'");
 $registered_events = [];
 while ($row = mysqli_fetch_assoc($registered_events_query)) {
@@ -31,7 +31,7 @@ while ($row = mysqli_fetch_assoc($registered_events_query)) {
 }
 
 // Fetch announcements (could be from a new table or use coordinator notes)
-$announcements = mysqli_query($conn, "SELECT * FROM tbl_coordinator_notes WHERE note_type='LOG' ORDER BY created_at DESC LIMIT 5");
+$announcements = mysqli_query($conn, "SELECT * FROM vms_coordinator_notes WHERE note_type='LOG' ORDER BY created_at DESC LIMIT 5");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -276,7 +276,7 @@ $announcements = mysqli_query($conn, "SELECT * FROM tbl_coordinator_notes WHERE 
             <select class="form-select" name="department">
               <option value="">Select Department</option>
               <?php
-              $depts = mysqli_query($conn, "SELECT * FROM tbl_department WHERE status=1 ORDER BY department");
+              $depts = mysqli_query($conn, "SELECT * FROM vms_department WHERE status=1 ORDER BY department");
               while($dept = mysqli_fetch_assoc($depts)) {
                 $selected = ($member_data['department'] ?? '') == $dept['department'] ? 'selected' : '';
                 echo "<option value='{$dept['department']}' $selected>{$dept['department']}</option>";
@@ -369,7 +369,7 @@ $announcements = mysqli_query($conn, "SELECT * FROM tbl_coordinator_notes WHERE 
                 <select class="form-select" name="department">
                   <option value="">Select Department</option>
                   <?php
-                  $depts = mysqli_query($conn, "SELECT * FROM tbl_department WHERE status=1 ORDER BY department");
+                  $depts = mysqli_query($conn, "SELECT * FROM vms_department WHERE status=1 ORDER BY department");
                   while($dept = mysqli_fetch_assoc($depts)) {
                     $selected = ($member_data['department'] ?? '') == $dept['department'] ? 'selected' : '';
                     echo "<option value='{$dept['department']}' $selected>{$dept['department']}</option>";

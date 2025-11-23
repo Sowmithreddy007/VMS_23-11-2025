@@ -11,9 +11,9 @@ if (empty($_SESSION['id'])) {
 
 // Ensure 'Nostalgia' event exists and get its id
 $nostalgia_name = 'Nostalgia';
-$event = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM tbl_events WHERE event_name='" . mysqli_real_escape_string($conn, $nostalgia_name) . "' LIMIT 1"));
+$event = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM vms_events WHERE event_name='" . mysqli_real_escape_string($conn, $nostalgia_name) . "' LIMIT 1"));
 if (!$event) {
-    mysqli_query($conn, "INSERT INTO tbl_events (event_name, event_date) VALUES ('" . mysqli_real_escape_string($conn, $nostalgia_name) . "', NULL)");
+    mysqli_query($conn, "INSERT INTO vms_events (event_name, event_date) VALUES ('" . mysqli_real_escape_string($conn, $nostalgia_name) . "', NULL)");
     $event_id = mysqli_insert_id($conn);
 } else {
     $event_id = (int)$event['event_id'];
@@ -38,7 +38,7 @@ if (isset($_POST['import'])) {
             $year = is_numeric($data[5] ?? null) ? $data[5] : NULL;
             $goodies_taken = is_numeric($data[6] ?? null) ? $data[6] : 0;
 
-            $sql = "INSERT INTO tbl_visitors 
+            $sql = "INSERT INTO vms_visitors 
                 (event_id, full_name, email, phone, department, gender, year_of_graduation, goodies_taken, created_at) 
                 VALUES 
                 ($event_id, '$full_name', '$email', '$phone', '$department', " . ($gender ? "'$gender'" : "NULL") . ", " . ($year ? "'$year'" : "NULL") . ", $goodies_taken, NOW())";
@@ -55,7 +55,7 @@ if (isset($_POST['import'])) {
 }
 
 // ---------------------- FETCH VISITORS ----------------------
-$visitors = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE event_id=$event_id ORDER BY created_at DESC");
+$visitors = mysqli_query($conn, "SELECT * FROM vms_visitors WHERE event_id=$event_id ORDER BY created_at DESC");
 ?>
 <!DOCTYPE html>
 <html lang="en">

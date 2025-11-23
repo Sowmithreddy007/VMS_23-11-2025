@@ -57,13 +57,13 @@ $breadcrumbs = [
             <?php
             if(isset($_GET['ids'])){
               $id = $_GET['ids'];
-              $delete_query = mysqli_query($conn, "DELETE FROM tbl_event_participation WHERE id='$id'");
+              $delete_query = mysqli_query($conn, "DELETE FROM vms_event_participation WHERE id='$id'");
               if($delete_query) {
                 echo "<script>alert('Participation record deleted successfully');</script>";
               }
             }
             
-            $select_query = mysqli_query($conn, "SELECT * FROM tbl_event_participation ORDER BY created_at DESC");
+            $select_query = mysqli_query($conn, "SELECT * FROM vms_event_participation ORDER BY created_at DESC");
             $sn = 1;
             while($row = mysqli_fetch_array($select_query))
             {

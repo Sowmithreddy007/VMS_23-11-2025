@@ -14,7 +14,7 @@ $role = $_SESSION['role'] ?? 'member'; // default to member if role not set
 
 
     // For member, you can limit counts or show only their relevant data
-$visitor_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM tbl_visitors WHERE status=1"))['count'];
+$visitor_count = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as count FROM vms_visitors WHERE status=1"))['count'];
 
 ?>
 <!-- Sidebar -->

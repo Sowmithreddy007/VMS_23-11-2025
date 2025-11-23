@@ -19,12 +19,12 @@ if ($year != '')       $where .= " AND year_of_graduation='" . mysqli_real_escap
 if ($gender != '')     $where .= " AND gender='" . mysqli_real_escape_string($conn, $gender) . "'";
 if ($eventName != '')  {
     $ename = mysqli_real_escape_string($conn, $eventName);
-    $erow = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM tbl_events WHERE event_name='$ename' LIMIT 1"));
+    $erow = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM vms_events WHERE event_name='$ename' LIMIT 1"));
     if ($erow) { $where .= " AND event_id=" . (int)$erow['event_id']; }
 }
 
 $query = "SELECT full_name, roll_number, department, year_of_graduation, gender, in_time, out_time 
-          FROM tbl_visitors $where ORDER BY in_time DESC";
+          FROM vms_visitors $where ORDER BY in_time DESC";
 $result = mysqli_query($conn, $query);
 
 // ================= Spreadsheet =================

@@ -10,10 +10,10 @@ if ($conn->connect_error) {
 }
 
 // Fetch departments
-$departments = $conn->query("SELECT department FROM tbl_department WHERE status = 1");
+$departments = $conn->query("SELECT department FROM vms_department WHERE status = 1");
 
 // Fetch events
-$events = $conn->query("SELECT event_id, event_name FROM tbl_events");
+$events = $conn->query("SELECT event_id, event_name FROM vms_events");
 
 // Initialize variables
 $popup_message = '';
@@ -27,16 +27,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sbt-vstr'])) {
         $popup_message = 'Invalid CSRF token. Please refresh the page and try again.';
         $popup_type = 'danger';
     } else {
-        // Retrieve and sanitize form data
-        $first_name = htmlspecialchars($_POST['first_name']);
-        $last_name = htmlspecialchars($_POST['last_name']);
-        $email = filter_var($_POST['email'], FILTER_SANITIZE_EMAIL);
-        $phone = htmlspecialchars($_POST['phone']);
-        $address = htmlspecialchars($_POST['address']);
-        $department = htmlspecialchars($_POST['department']);
-        $gender = htmlspecialchars($_POST['gender']);
-        $year = htmlspecialchars($_POST['year_of_graduation']);
-        $event_id = (int)$_POST['event_id'];
+        // Retrieve and sanitize form data (null-coalescing to avoid passing null to htmlspecialchars)
+        $first_name = htmlspecialchars($_POST['first_name'] ?? '');
+        $last_name = htmlspecialchars($_POST['last_name'] ?? '');
+        $email = filter_var($_POST['email'] ?? '', FILTER_SANITIZE_EMAIL);
+        $phone = htmlspecialchars($_POST['phone'] ?? '');
+        $address = htmlspecialchars($_POST['address'] ?? '');
+        $department = htmlspecialchars($_POST['department'] ?? '');
+        $gender = htmlspecialchars($_POST['gender'] ?? '');
+        $year = htmlspecialchars($_POST['year_of_graduation'] ?? '');
+        $event_id = (int)($_POST['event_id'] ?? 0);
 
         // Merge first + last name into full_name
         $full_name = trim($first_name . ' ' . $last_name);
@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sbt-vstr'])) {
             $popup_type = 'warning';
         } else {
             // ✅ Insert into correct columns
-            $stmt = $conn->prepare("INSERT INTO tbl_visitors 
+            $stmt = $conn->prepare("INSERT INTO vms_visitors 
                 (event_id, full_name, email, phone, address, department, gender, year_of_graduation) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 
@@ -114,8 +114,8 @@ if (empty($_SESSION['csrf_token'])) {
             <h2 class="text-primary mb-4">Visitor Registration</h2>
             
             <?php if ($popup_message): ?>
-                <div class="alert alert-<?php echo $popup_type; ?> mt-3">
-                    <?php echo $popup_message; ?>
+                <div class="alert alert-<?php echo htmlspecialchars($popup_type ?? 'info'); ?> mt-3">
+                    <?php echo htmlspecialchars($popup_message ?? ''); ?>
                 </div>
             <?php endif; ?>
         </div>

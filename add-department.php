@@ -9,19 +9,27 @@ if(empty($id))
 }
 if(isset($_REQUEST['sbt-dpt']))
 {
-  $deptname = $_POST['deptname'];
-  $status = $_POST['status'];
+  $deptname = trim($_POST['deptname'] ?? '');
+  $status = (int)($_POST['status'] ?? 1);
   
-  $insert_department = mysqli_query($conn,"insert into tbl_department set department='$deptname', status='$status'");
-
-if($insert_department > 0)
-{
-  ?>
-<script type="text/javascript">
-    alert("Department added successfully.")
-</script>
-<?php
-}
+  // Validate input
+  if (empty($deptname)) {
+    $error = "Department name is required.";
+  } else {
+    // Use prepared statement to prevent SQL injection
+    $stmt = $conn->prepare("INSERT INTO vms_department (department, status, created_at) VALUES (?, ?, NOW())");
+    if ($stmt) {
+      $stmt->bind_param("si", $deptname, $status);
+      if($stmt->execute()) {
+        $success = "Department added successfully.";
+      } else {
+        $error = "Failed to add department: " . $stmt->error;
+      }
+      $stmt->close();
+    } else {
+      $error = "Database error: " . $conn->error;
+    }
+  }
 }
 ?>
 <?php include('include/header.php'); ?>
@@ -45,6 +53,12 @@ if($insert_department > 0)
             Submit Details</div>       
       <form method="post" class="form-valide">
       <div class="card-body">
+      <?php if (isset($error)): ?>
+        <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
+      <?php endif; ?>
+      <?php if (isset($success)): ?>
+        <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
+      <?php endif; ?>
       <div class="form-group row">
       <label class="col-lg-4 col-form-label" for="department">Department Name <span class="text-danger">*</span></label>
        <div class="col-lg-6">

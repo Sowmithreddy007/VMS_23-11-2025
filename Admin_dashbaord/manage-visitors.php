@@ -35,7 +35,7 @@ if(empty($id))
       <select class="form-control" id="department" name="department" >
           <option value="">Select Department</option>
           <?php 
-           $fetch_department = mysqli_query($conn, "select * from tbl_department");
+           $fetch_department = mysqli_query($conn, "select * from vms_department");
            while($row = mysqli_fetch_array($fetch_department)){
           ?>
           <option value="<?php echo $row['department']; ?>"><?php echo $row['department']; ?></option>
@@ -74,7 +74,7 @@ if(empty($id))
                        $from_date = date('Y-m-d', strtotime($from_date));
                        $to_date = date('Y-m-d', strtotime($to_date));
 
-                       $search_query = mysqli_query($conn, "select * from tbl_visitors where DATE(in_time)>='$from_date' and DATE(in_time)<='$to_date' or department='$dept'");
+                       $search_query = mysqli_query($conn, "select * from vms_visitors where DATE(in_time)>='$from_date' and DATE(in_time)<='$to_date' or department='$dept'");
                        $sn = 1;
                        while($row = mysqli_fetch_array($search_query))
                     { ?>
@@ -97,9 +97,9 @@ if(empty($id))
                      } else {
                     if(isset($_GET['ids'])){
                       $id = $_GET['ids'];
-                      $delete_query = mysqli_query($conn, "delete from tbl_visitors where id='$id'");
+                      $delete_query = mysqli_query($conn, "delete from vms_visitors where id='$id'");
                       }
-										$select_query = mysqli_query($conn, "select * from tbl_visitors");
+										$select_query = mysqli_query($conn, "select * from vms_visitors");
 										$sn = 1;
 										while($row = mysqli_fetch_array($select_query))
 										{ 

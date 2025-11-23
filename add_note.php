@@ -25,7 +25,7 @@ if(isset($_POST['sbt-note'])) {
         $popup_type = "danger";
   } else {
     $event_id = isset($_POST['event_id']) ? intval($_POST['event_id']) : 0;
-    $sql = "INSERT INTO tbl_coordinator_notes (event_id, content, note_type, created_at)
+    $sql = "INSERT INTO vms_coordinator_notes (event_id, content, note_type, created_at)
         VALUES (" . ($event_id > 0 ? $event_id : 'NULL') . ", '$content', '$note_type', NOW())";
         
     if (mysqli_query($conn, $sql)) {
@@ -39,7 +39,7 @@ if(isset($_POST['sbt-note'])) {
 }
 
 // Fetch events for selection
-$events = mysqli_query($conn, "SELECT event_id, event_name FROM tbl_events ORDER BY event_date DESC");
+$events = mysqli_query($conn, "SELECT event_id, event_name FROM vms_events ORDER BY event_date DESC");
 ?>
 
 <!DOCTYPE html>

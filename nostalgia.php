@@ -27,10 +27,13 @@ if (isset($_GET['export']) && $_GET['export'] === 'pdf') {
     $pdf->Ln();
 
     // Fetch visitors for Nostalgia
-    $visitors_pdf = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE event_id=$event_id ORDER BY created_at DESC");
+    $stmt = $conn->prepare("SELECT * FROM vms_visitors WHERE event_id = ? ORDER BY created_at DESC");
+    $stmt->bind_param("i", $event_id);
+    $stmt->execute();
+    $visitors_pdf = $stmt->get_result();
 
     $pdf->SetFont('Arial','',10);
-    while($row = mysqli_fetch_assoc($visitors_pdf)) {
+    while($row = $visitors_pdf->fetch_assoc()) {
         $pdf->Cell(50,8,$row['name'],1);
         $pdf->Cell(50,8,$row['email'] ?: '-',1);
         $pdf->Cell(30,8,$row['phone'] ?: '-',1);
@@ -58,31 +61,24 @@ if (empty($_SESSION['id'])) {
 
 // Ensure 'Nostalgia' event exists and get its id
 $nostalgia_name = 'Nostalgia';
-$event = mysqli_fetch_assoc(mysqli_query($conn, "SELECT event_id FROM tbl_events WHERE event_name='" . mysqli_real_escape_string($conn, $nostalgia_name) . "' LIMIT 1"));
+$stmt = $conn->prepare("SELECT event_id FROM vms_events WHERE event_name = ? LIMIT 1");
+$stmt->bind_param("s", $nostalgia_name);
+$stmt->execute();
+$result = $stmt->get_result();
+$event = $result->fetch_assoc();
+$stmt->close();
+
 if (!$event) {
-    mysqli_query($conn, "INSERT INTO tbl_events (event_name, event_date) VALUES ('" . mysqli_real_escape_string($conn, $nostalgia_name) . "', NULL)");
-    $event_id = mysqli_insert_id($conn);
+    $stmt = $conn->prepare("INSERT INTO vms_events (event_name, event_date) VALUES (?, NULL)");
+    $stmt->bind_param("s", $nostalgia_name);
+    $stmt->execute();
+    $event_id = $conn->insert_id;
+    $stmt->close();
 } else {
     $event_id = (int)$event['event_id'];
 }
 
-// Helper to detect if a column is generated (so we must not set it explicitly)
-function isGeneratedColumn(mysqli $conn, string $table, string $column): bool {
-    $dbRes = mysqli_query($conn, "SELECT DATABASE() as db");
-    $dbRow = mysqli_fetch_assoc($dbRes);
-    $db = $dbRow['db'];
-    $q = sprintf(
-        "SELECT EXTRA FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='%s' AND TABLE_NAME='%s' AND COLUMN_NAME='%s' LIMIT 1",
-        mysqli_real_escape_string($conn, $db),
-        mysqli_real_escape_string($conn, $table),
-        mysqli_real_escape_string($conn, $column)
-    );
-    $res = mysqli_query($conn, $q);
-    if (!$res) return false;
-    $row = mysqli_fetch_assoc($res);
-    if (!$row) return false;
-    return stripos($row['EXTRA'] ?? '', 'GENERATED') !== false;
-}
+// Note: Removed isGeneratedColumn function as it's no longer needed with simplified schema
 
 // Handle actions: create/update/checkin/checkout
 $errors = [];
@@ -92,62 +88,46 @@ function clean($s) { return trim($s ?? ''); }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $edit_id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
-    $name = mysqli_real_escape_string($conn, clean($_POST['name']));
-    $email = mysqli_real_escape_string($conn, clean($_POST['email']));
-    $phone = mysqli_real_escape_string($conn, clean($_POST['phone']));
-    $department = mysqli_real_escape_string($conn, clean($_POST['department']));
-    $roll_number = mysqli_real_escape_string($conn, clean($_POST['roll_number']));
-    $year_of_graduation = mysqli_real_escape_string($conn, clean($_POST['year_of_graduation']));
+    $name = clean($_POST['name'] ?? '');
+    $email = clean($_POST['email'] ?? '');
+    $phone = clean($_POST['phone'] ?? '');
+    $department = clean($_POST['department'] ?? '');
+    $roll_number = clean($_POST['roll_number'] ?? '');
+    $year_of_graduation = clean($_POST['year_of_graduation'] ?? '');
 
-
-    if ($name === '') { $errors[] = 'Name is required.'; }
+    if ($name === '') { 
+        $errors[] = 'Name is required.'; 
+    }
 
     if (!$errors) {
         if ($edit_id > 0) {
-            $sets = [];
-            if (!isGeneratedColumn($conn, 'tbl_visitors', 'name')) { $sets[] = "name='$name'"; }
-            // also update full_name if exists
-            $hasFullName = false;
-            $probeFull = mysqli_query($conn, "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='tbl_visitors' AND COLUMN_NAME='full_name' LIMIT 1");
-            if ($probeFull && mysqli_num_rows($probeFull) > 0) { $hasFullName = true; }
-            if ($hasFullName) { $sets[] = "full_name='$name'"; }
-            $sets[] = "email='$email'";
-            // schema uses 'mobile' in setup.sql; use both to be safe
-            $probeMobile = mysqli_query($conn, "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='tbl_visitors' AND COLUMN_NAME='mobile' LIMIT 1");
-            if ($probeMobile && mysqli_num_rows($probeMobile) > 0) {
-                $sets[] = "mobile='$phone'";
+            // Update visitor using prepared statement
+            $stmt = $conn->prepare("UPDATE vms_visitors SET name = ?, email = ?, mobile = ?, department = ?, roll_number = ?, year_of_graduation = ? WHERE id = ? AND event_id = ?");
+            if ($stmt) {
+                $stmt->bind_param("ssssssii", $name, $email, $phone, $department, $roll_number, $year_of_graduation, $edit_id, $event_id);
+                if ($stmt->execute()) { 
+                    $success = 'Visitor updated.'; 
+                } else { 
+                    $errors[] = 'Update failed: ' . $stmt->error; 
+                }
+                $stmt->close();
             } else {
-                $sets[] = "phone='$phone'";
+                $errors[] = 'Update failed: ' . $conn->error;
             }
-            $sets[] = "department='$department'";
-            $sets[] = "roll_number='$roll_number'";
-            $sets[] = "year_of_graduation='$year_of_graduation'";
-
-            $sql = "UPDATE tbl_visitors SET " . implode(',', $sets) . " WHERE id=$edit_id AND event_id=$event_id";
-            if (mysqli_query($conn, $sql)) { $success = 'Visitor updated.'; }
-            else { $errors[] = 'Update failed.'; }
         } else {
-            $columns = ["event_id","email","department","created_at"];
-            $values  = ["$event_id","'$email'","'$department'","NOW()"];
-
-            $columns[] = "roll_number";
-            $values[]  = "'$roll_number'";
-            $columns[] = "year_of_graduation";
-            $values[]  = "'$year_of_graduation'";
-
-            if (!isGeneratedColumn($conn, 'tbl_visitors', 'name')) { $columns[] = 'name'; $values[] = "'$name'"; }
-            // include full_name if present
-            $probeFull = mysqli_query($conn, "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='tbl_visitors' AND COLUMN_NAME='full_name' LIMIT 1");
-            if ($probeFull && mysqli_num_rows($probeFull) > 0) { $columns[] = 'full_name'; $values[] = "'$name'"; }
-            // handle phone/mobile
-            $hasMobile = false;
-            $probe = mysqli_query($conn, "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='tbl_visitors' AND COLUMN_NAME='mobile' LIMIT 1");
-            if ($probe && mysqli_num_rows($probe) > 0) { $hasMobile = true; }
-            if ($hasMobile) { $columns[] = 'mobile'; $values[] = "'$phone'"; }
-            else { $columns[] = 'phone'; $values[] = "'$phone'"; }
-            $sql = "INSERT INTO tbl_visitors (".implode(',', $columns).") VALUES (".implode(',', $values).")";
-            if (mysqli_query($conn, $sql)) { $success = 'Visitor registered.'; }
-            else { $errors[] = 'Registration failed.'; }
+            // Insert new visitor using prepared statement
+            $stmt = $conn->prepare("INSERT INTO vms_visitors (event_id, name, email, mobile, department, roll_number, year_of_graduation, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())");
+            if ($stmt) {
+                $stmt->bind_param("issssss", $event_id, $name, $email, $phone, $department, $roll_number, $year_of_graduation);
+                if ($stmt->execute()) { 
+                    $success = 'Visitor registered.'; 
+                } else { 
+                    $errors[] = 'Registration failed: ' . $stmt->error; 
+                }
+                $stmt->close();
+            } else {
+                $errors[] = 'Registration failed: ' . $conn->error;
+            }
         }
     }
 }
@@ -155,10 +135,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($_GET['action'], $_GET['id'])) {
     $vid = (int)$_GET['id'];
     if ($_GET['action'] === 'checkin') {
-        mysqli_query($conn, "UPDATE tbl_visitors SET in_time=IFNULL(in_time, NOW()), out_time=NULL WHERE id=$vid AND event_id=$event_id");
+        $stmt = $conn->prepare("UPDATE vms_visitors SET in_time=IFNULL(in_time, NOW()), out_time=NULL WHERE id = ? AND event_id = ?");
+        $stmt->bind_param("ii", $vid, $event_id);
+        $stmt->execute();
+        $stmt->close();
         $success = 'Checked in.';
     } elseif ($_GET['action'] === 'checkout') {
-        mysqli_query($conn, "UPDATE tbl_visitors SET out_time=NOW() WHERE id=$vid AND event_id=$event_id AND in_time IS NOT NULL");
+        $stmt = $conn->prepare("UPDATE vms_visitors SET out_time=NOW() WHERE id = ? AND event_id = ? AND in_time IS NOT NULL");
+        $stmt->bind_param("ii", $vid, $event_id);
+        $stmt->execute();
+        $stmt->close();
         $success = 'Checked out.';
     } elseif ($_GET['action'] === 'edit') {
         // handled below by prefill
@@ -169,12 +155,19 @@ if (isset($_GET['action'], $_GET['id'])) {
 $editing = null;
 if (isset($_GET['action'], $_GET['id']) && $_GET['action'] === 'edit') {
     $eid = (int)$_GET['id'];
-    $res = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE id=$eid AND event_id=$event_id LIMIT 1");
-    $editing = mysqli_fetch_assoc($res) ?: null;
+    $stmt = $conn->prepare("SELECT * FROM vms_visitors WHERE id = ? AND event_id = ? LIMIT 1");
+    $stmt->bind_param("ii", $eid, $event_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $editing = $result->fetch_assoc() ?: null;
+    $stmt->close();
 }
 
 // Load visitors for Nostalgia
-$visitors = mysqli_query($conn, "SELECT * FROM tbl_visitors WHERE event_id=$event_id ORDER BY created_at DESC");
+$stmt = $conn->prepare("SELECT * FROM vms_visitors WHERE event_id = ? ORDER BY created_at DESC");
+$stmt->bind_param("i", $event_id);
+$stmt->execute();
+$visitors = $stmt->get_result();
 ?>
 <!DOCTYPE html>
 <html lang="en">

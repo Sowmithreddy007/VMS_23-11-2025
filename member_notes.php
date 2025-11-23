@@ -3,7 +3,7 @@ session_start();
 include 'connection.php';
 include 'include/guard_member.php';
 
-$notes = mysqli_query($conn, "SELECT * FROM tbl_coordinator_notes ORDER BY created_at DESC");
+$notes = mysqli_query($conn, "SELECT * FROM vms_coordinator_notes ORDER BY created_at DESC");
 ?>
 <?php include('include/header.php'); ?>
 <div class="container-fluid">

@@ -14,10 +14,10 @@ if(isset($_POST['update_goodies'])){
     $new_count = intval($_POST['goodies_count']);
 
     // Remove all previous entries (so counter exactly matches user input)
-    mysqli_query($conn, "DELETE FROM tbl_goodies_distribution");
+    mysqli_query($conn, "DELETE FROM vms_goodies_distribution");
 
     // Insert new value
-    mysqli_query($conn, "INSERT INTO tbl_goodies_distribution(quantity, created_at) VALUES ($new_count, NOW())");
+    mysqli_query($conn, "INSERT INTO vms_goodies_distribution(quantity, created_at) VALUES ($new_count, NOW())");
 
     // Refresh page
     header("Location: member_dashboard.php");
@@ -30,16 +30,16 @@ $id = $_SESSION['id'];
 $name = 'User';
 //$name = $_SESSION['name'];
 $user_role = $_SESSION['role'] ?? 'member';
-$member_data = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM tbl_members WHERE id='$id'"));
+$member_data = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM vms_members WHERE id='$id'"));
 
 // Dashboard Stats
-$total_visitors = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM tbl_visitors"))[0];
-$checked_in = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM tbl_visitors WHERE status=1 AND in_time IS NOT NULL"))[0];
-$goodies_given = mysqli_fetch_row(mysqli_query($conn, "SELECT COALESCE(SUM(quantity),0) FROM tbl_goodies_distribution"))[0];
-$event_participants = mysqli_fetch_row(mysqli_query($conn, "SELECT COALESCE(SUM(participant_count),0) FROM tbl_event_participation"))[0];
+$total_visitors = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM vms_visitors"))[0];
+$checked_in = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM vms_visitors WHERE status=1 AND in_time IS NOT NULL"))[0];
+$goodies_given = mysqli_fetch_row(mysqli_query($conn, "SELECT COALESCE(SUM(quantity),0) FROM vms_goodies_distribution"))[0];
+$event_participants = mysqli_fetch_row(mysqli_query($conn, "SELECT COALESCE(SUM(participant_count),0) FROM vms_event_participation"))[0];
 
 // Fetch recent visitors
-$visitors = mysqli_query($conn, "SELECT * FROM tbl_visitors ORDER BY created_at DESC LIMIT 10");
+$visitors = mysqli_query($conn, "SELECT * FROM vms_visitors ORDER BY created_at DESC LIMIT 10");
 
 //add inventory 
 // Handle Add Inventory
@@ -47,7 +47,7 @@ if(isset($_POST['add_inventory'])){
     $item_name = mysqli_real_escape_string($conn, $_POST['item_name']);
     $total_stock = intval($_POST['total_stock']);
 
-    $insert = mysqli_query($conn, "INSERT INTO tbl_inventory (item_name, total_stock, used_count, status, created_at)
+    $insert = mysqli_query($conn, "INSERT INTO vms_inventory (item_name, total_stock, used_count, status, created_at)
                                    VALUES ('$item_name', $total_stock, 0, 1, NOW())");
     if($insert){
         // Refresh page to show newly added inventory
@@ -60,10 +60,10 @@ if(isset($_POST['add_inventory'])){
 
 // Handle Delete Inventory
 if(isset($_POST['delete_inventory'])){
-    $delete = mysqli_query($conn, "DELETE FROM tbl_inventory");
+    $delete = mysqli_query($conn, "DELETE FROM vms_inventory");
     if($delete){
         // Optional: reset auto-increment
-        mysqli_query($conn, "ALTER TABLE tbl_inventory AUTO_INCREMENT = 1");
+        mysqli_query($conn, "ALTER TABLE vms_inventory AUTO_INCREMENT = 1");
         // Refresh page to show empty inventory
         header("Location: member_dashboard.php");
         exit();
@@ -78,14 +78,14 @@ if(isset($_POST['mark_used'])){
     $used_qty = intval($_POST['used_quantity']);
 
     // Get current used_count and total_stock
-    $item = mysqli_fetch_assoc(mysqli_query($conn, "SELECT total_stock, used_count FROM tbl_inventory WHERE id=$item_id"));
+    $item = mysqli_fetch_assoc(mysqli_query($conn, "SELECT total_stock, used_count FROM vms_inventory WHERE id=$item_id"));
     if($item){
         $new_used = $item['used_count'] + $used_qty;
         if($new_used > $item['total_stock']){
             $new_used = $item['total_stock']; // Cannot exceed total stock
         }
 
-        mysqli_query($conn, "UPDATE tbl_inventory SET used_count=$new_used WHERE id=$item_id");
+        mysqli_query($conn, "UPDATE vms_inventory SET used_count=$new_used WHERE id=$item_id");
     }
 
     // Refresh page to reflect changes
@@ -96,7 +96,7 @@ if(isset($_POST['mark_used'])){
 
 
 // Fetch inventory
-$inventory = mysqli_query($conn, "SELECT * FROM tbl_inventory ORDER BY status, item_name");
+$inventory = mysqli_query($conn, "SELECT * FROM vms_inventory ORDER BY status, item_name");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -261,11 +261,11 @@ body{margin:0; font-family:'Poppins',sans-serif; background:var(--bg); color:var
                   if($remaining<=0){$badge_class='text-bg-danger';}elseif($remaining<=10){$badge_class='text-bg-warning';}else{$badge_class='text-bg-success';}
                 ?>
                 <tr>
-                  <td><?php echo htmlspecialchars($item['item_name']); ?></td>
+                  <td><?php echo htmlspecialchars($item['item_name'] ?? 'N/A'); ?></td>
                   <td><?php echo $total; ?></td>
                   <td><?php echo $used; ?></td>
                   <td><?php echo $remaining; ?></td>
-                  <td><span class="badge <?php echo $badge_class; ?>"><?php echo htmlspecialchars($item['status']); ?></span></td>
+                  <td><span class="badge <?php echo $badge_class; ?>"><?php echo htmlspecialchars($item['status'] ?? 'N/A'); ?></span></td>
                   <td>
                     <?php if($remaining>0){ ?>
                     <button class="btn btn-sm btn-outline-primary" onclick="openMarkUsedModal('<?php echo $item['id']; ?>','<?php echo htmlspecialchars(addslashes($item['item_name'])); ?>')"><i class="fa-solid fa-box-open me-1"></i>Mark Used</button>

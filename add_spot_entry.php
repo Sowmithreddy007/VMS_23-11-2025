@@ -40,8 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // Insert into tbl_visitors as spot entry
-    $sql = "INSERT INTO tbl_visitors
+    // Insert into vms_visitors as spot entry
+    $sql = "INSERT INTO vms_visitors
             (event_id, name, email, mobile, department, gender, added_by, visitor_type)
             VALUES (?, ?, ?, ?, ?, ?, ?, 'spot_entry')";
     

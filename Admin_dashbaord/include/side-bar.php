@@ -35,7 +35,7 @@ if (!isset($conn)) {
   <!-- Manage Events (AdminLTE-style treeview) -->
   <?php
     // fetch events
-    $events_res = mysqli_query($conn, "SELECT event_id, event_name FROM tbl_events ORDER BY event_date DESC");
+    $events_res = mysqli_query($conn, "SELECT event_id, event_name FROM vms_events ORDER BY event_date DESC");
     $has_events = ($events_res && mysqli_num_rows($events_res) > 0);
     // If you want the menu auto-expanded when there are events, add 'menu-open' class here:
     // $tree_class = $has_events ? 'menu-open' : '';

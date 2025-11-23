@@ -2,16 +2,18 @@
 require_once 'connection.php';
 
 $tables = array(
-    'tbl_admin',
-    'tbl_members',
-    'tbl_events',
-    'tbl_department',
-    'tbl_visitors',
+    'vms_admin',
+    'vms_members',
+    'vms_events',
+    'vms_department',
+    'vms_visitors',
     'event_registrations',
-    'tbl_inventory',
-    'tbl_goodies_distribution',
-    'tbl_event_participation',
-    'tbl_coordinator_notes'
+    'vms_excel_imports',
+    'vms_inventory',
+    'vms_inventory_log',
+    'vms_goodies_distribution',
+    'vms_event_participation',
+    'vms_coordinator_notes'
 );
 
 $allTablesExist = true;

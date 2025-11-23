@@ -1,8 +1,26 @@
 <?php
-$server = "localhost";
-$username = "root";
-$password = "Sowmith@0707";
-$databasename = "vms_db";
+/**
+ * Database Connection File
+ * 
+ * TODO: Move credentials to config.php for better security
+ * For production, use environment variables or a secure config file
+ */
+
+// Try to load config file if it exists
+$config_file = __DIR__ . '/config.php';
+if (file_exists($config_file)) {
+    $config = require $config_file;
+    $server = $config['database']['host'] ?? 'localhost';
+    $username = $config['database']['username'] ?? 'root';
+    $password = $config['database']['password'] ?? '';
+    $databasename = $config['database']['database'] ?? 'vms_db';
+} else {
+    // Fallback to hardcoded values (not recommended for production)
+    $server = "localhost";
+    $username = "root";
+    $password = "Sowmith@0707";
+    $databasename = "vms_db";
+}
 
 // Try socket (localhost) first. If it fails because the MySQL socket
 // isn't available, retry using TCP to 127.0.0.1 which avoids socket use.
